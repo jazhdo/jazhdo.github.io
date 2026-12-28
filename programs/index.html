@@ -161,8 +161,40 @@
             <a class="footer" href="/privacy.html">Privacy</a>
             <a class="footer" href="/terms.html">Terms</a>
             <script type="module" src="/backend.js"></script>
-            <script src="/script.js"></script>
+            <!-- <script src="/script.js"></script> -->
             <script>
+                /**
+                 * Handle info logs
+                 * 
+                 * @param {String} data 
+                 * @param {String} process 
+                 */
+                function info(data, process) {
+                    const now = new Date();
+                    console.info(`[${now.toISOString()}] [${process}]: ${data}`);
+                }
+                // Return whether or not lightmode should be used
+                function getLightmode() {
+                    let mode = localStorage.getItem("lightmode");
+                    switch (mode) {
+                        case "dark":
+                            return false;
+                        case "light":
+                            return true;
+                        case "auto":
+                            if (window.matchMedia("(prefers-color-scheme: light)").matches) return true;
+                            if (window.matchMedia("(prefers-color-scheme: dark)").matches) return false;
+                            else {
+                                info("Mode was auto, but no type was detected. Defaulting to light mode.", "Lightmode");
+                                return true;
+                            }
+                        default:
+                            const now = new Date();
+                            console.error(`[${now.toISOString()}] [Lightmode Error]: localStorage item 'lightmode' returned neither dark, light, or auto. Defaulting to light mode.`);
+                            alert("Lightmode gave error: localStorage item 'lightmode' returned neither dark, light, or auto. Defaulting to light mode.");
+                            return true;
+                    }
+                }
                 // Program list
                 const programs = {
                     "U2xvcGUgMg==": { url: "Li9zbG9wZS0yLw==", img: "Li9zbG9wZS0yL3NwbGFzaC5wbmc=", credits: "aHR0cHM6Ly9uYXRlLWdhbWVzLmNvbS8wL2cvc2xvcGUtMi9nYW1lLw==" },
@@ -178,7 +210,14 @@
                 };
                 // Load programs
                 [...document.getElementsByClassName("option")]?.forEach(e => e.remove());
-                const sort = JSON.parse(localStorage.getItem("g.options") || '{"exitCorner":"top-left","sort":"none"}').sort;
+                if (!localStorage.getItem("g.options")) localStorage.setItem("g.options", '{"exitCorner":"top-left","sort":"newest"}');
+                const sort = JSON.parse(localStorage.getItem("g.options")).sort;
+                const sortNames = {
+                    "az": "Alphabetical Order",
+                    "za": "Reverse Alphabetical Order",
+                    "oldest": "Oldest to Newest",
+                    "newest": "Newest to Oldest"
+                };
                 const credits = document.getElementById("credits");
                 const creditsBar = document.getElementById("credits-title");
                 const creditsContent = document.getElementById("credits-content");
@@ -196,10 +235,10 @@
                 creditsBar.append(creditsTitle, show);
                 if (sort === "az") sortTemp = Object.keys(programs).sort();
                 else if (sort === "za") sortTemp = Object.keys(programs).sort().reverse();
-                else if (sort === "reverse") sortTemp = Object.keys(programs).reverse();
+                else if (sort === "oldest") sortTemp = Object.keys(programs).reverse();
                 else sortTemp = Object.keys(programs);
-                if (sortTemp != Object.keys(programs)) console.log("Sorted " + sortTemp.join(", ") + " by " + sort + ".");
-                else console.log("Sorted " + sortTemp.join(", ") + " by no sorting.");
+                if (sortTemp != Object.keys(programs)) info("Sorted " + sortTemp.join(", ") + " by " + sort + ".", "Sort");
+                else info("Sorted " + sortTemp.join(", ") + " by no sorting.", "Sort");
                 sortTemp.forEach(key => {
                     const name = document.createElement("p");
                     const source = document.createElement("a");
@@ -214,29 +253,39 @@
                     a.addEventListener("click", () => {
                         const background = document.createElement("div");
                         const view = document.createElement("iframe");
-                        const exit = document.createElement("button");
-                        exit.textContent = "X";
-                        exit.id = "exit";
                         const corners = JSON.parse(localStorage.getItem("g.options")).exitCorner.split("-");
-                        if (corners[0] == "top") exit.style.top = "0px";
-                        else if (corners[0] == "bottom") exit.style.bottom = "0px";
-                        if (corners[1] == "left") exit.style.left = "0px";
-                        else if (corners[1] == "right") exit.style.right = "0px";
-                        exit.addEventListener("click", () => {
-                            background.remove();
-                            document.documentElement.style.overflow = "auto";
-                        });
+                        if (corners[1] !== "button") {
+                            const exit = document.createElement("button");
+                            exit.textContent = "X";
+                            exit.id = "exit";
+                            if (corners[0] == "top") exit.style.top = "0px";
+                            else if (corners[0] == "bottom") exit.style.bottom = "0px";
+                            if (corners[1] == "left") exit.style.left = "0px";
+                            else if (corners[1] == "right") exit.style.right = "0px";
+                            exit.addEventListener("click", () => {
+                                background.remove();
+                                document.documentElement.style.overflow = "auto";
+                            });
+                            background.append(exit);
+                        } else {
+                            const mode = corners[1] === "backtick" ? "`" : (corners[0] === "escape" ? "Escape" : "");
+                            document.addEventListener("keydown", (event) => {
+                                if (event.key === mode) {
+                                    background.remove();
+                                    document.documentElement.style.overflow = "auto";
+                                }
+                            });
+                        }
                         background.style.backgroundColor = getLightmode() ? "white" : "gray";
                         background.id = "background";
                         view.src = atob(info.url);
                         view.id = "view";
-                        background.append(exit, view);
+                        background.append(view);
                         document.getElementById("main").after(background);
                         document.documentElement.style.overflow = "hidden";
                     });
                     a.className = "option";
                     if (!getLightmode()) a.classList.add("darkmode");
-                    console.log(info.img);
                     img.src = atob(info.img);
                     span.className = "label";
                     span.textContent = atob(key);

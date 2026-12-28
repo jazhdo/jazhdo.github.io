@@ -1,65 +1,96 @@
 // v0.2.5
 
+/**
+ * Handle info logs
+ * 
+ * @param {String} data 
+ * @param {String} process 
+ */
+function info(data, process) {
+    const now = new Date();
+    console.info(`[${now.toISOString()}] [${process}]: ${data}`);
+}
+/**
+ * Handle error logs
+ * 
+ * @param {String} error 
+ * @param {String} process 
+ */
+function err(error, process) {
+    const now = new Date();
+    console.error(`[${now.toISOString()}] [${process} Error]: ${error}`);
+    alert(process + " gave error: " + error);
+}
 // Load a script after page loads
 function loadScript(url, callback = () => {}) {
-    console.log("[Dynamic Script]: Loading " + url);
+    info("Loading " + url, "Dynamic Script");
     let script = document.createElement("script");
     script.type = "text/javascript";
     script.src = url;
 
     script.onload = callback;
-    script.onerror = e => {
-        console.log("[Dynamic Script Error]:", e);
+    script.onerror = (e) => {
+        err(e, "Dynamic Script");
     };
     document.head.appendChild(script);
 }
 // Fetch JSON data
 async function getJSON(url) {
-    let response = await fetch(url);
-    let data = await response.text();
-    return JSON.parse(data);
+    let response;
+    try {
+        response = await fetch(url);
+    } catch (error) {
+        err(error, "getJSON");
+        return {
+            ok: false,
+            data: error
+        }
+    }
+    if (response.ok) {
+        response = await response.json();
+        return {
+            ok: true,
+            data: response
+        };
+    } else {
+        return {
+            ok: false,
+            data: response.status
+        }
+    }
 }
 // Copy text to clipboard
 async function copy(text) {
     try {
         await navigator.clipboard.writeText(text);
-        console.log(`[Copy]: Copied message: "${text}"`);
+        info(`Copied message: "${text}"`, "Copy");
     } catch (e) {
-        console.log("[Copy Error]:", e);
+        err(e, "Copy");
     }
-}
-// Ping backend
-async function ping(website = "http://104.52.245.221:3000") {
-    // Put future ping function here (after clearing up ports and moving nodejs around)
 }
 // Test if online
 async function networkTest() {
-    const response = await fetch("https://jazhdo.pages.dev");
+    let response = await getJSON("https://jazhdo.pages.dev");
     if (response.ok) return true;
-    response = await fetch("https://jazhdo.github.io");
+    response = await getJSON("https://jazhdo.github.io");
     if (response.ok) return true;
     return false;
 }
 // Check if there are updates
 async function checkLastUpdated() {
-    const currentVersion = document
-        .getElementById("darktest")
-        .textContent.match(/v(\d+).(\d+).(\d+)/)
-        .slice(1, 4);
+    const currentVersion = document.getElementById("darktest").textContent.match(/v(\d+).(\d+).(\d+)/).slice(1, 4);
     if (!(await networkTest())) {
-        console.log("[Version]: Network offline.");
+        err("Network offline.", "Version");
         return;
     }
-    let info = await fetch("https://api.github.com/repos/jazhdo/jazhdo.github.io/commits?per_page=1");
-    info = await info.text();
-    info = JSON.parse(info);
-    const latestVersion = info[0].commit.message.match(/v(\d+).(\d+).(\d+)/).slice(1, 4);
+    let response = await getJSON("https://api.github.com/repos/jazhdo/jazhdo.github.io/commits?per_page=1");
+    if (!response.ok) return;
+    const latestVersion = response.data[0].commit.message.match(/v(\d+).(\d+).(\d+)/).slice(1, 4);
     if (currentVersion[0] !== latestVersion[0] || currentVersion[1] !== latestVersion[1] || currentVersion[2] !== latestVersion[2]) {
         let versionReport = "(Latest: v" + latestVersion.join(".") + ", Current: v" + currentVersion.join(".") + ").";
-        console.log("[Version]: Outdated " + versionReport);
-        alert("Version Outdated. Please hard refresh the page to get the latest content " + versionReport);
+        err("Version outdated. Please hard refresh the page to get the latest content " + versionReport, "Version");
     } else {
-        console.log("[Version]: Up to date (v" + latestVersion.join(".") + " & v" + currentVersion.join(".") + ").");
+        info("Up to date (v" + latestVersion.join(".") + " & v" + currentVersion.join(".") + ").", "Version");
     }
 }
 // Stuff to run after cookies have been accepted
@@ -75,7 +106,7 @@ async function afterCookies() {
 function updateMode() {
     const mode = getLightmode();
     document.querySelectorAll("*").forEach(e => (mode ? e.classList.remove("darkmode") : e.classList.add("darkmode")));
-    console.log("[Lightmode]: Color theme updated to " + (mode ? "light" : "dark") + ".");
+    info("Color theme updated to " + (mode ? "light" : "dark") + ".", "Lightmode");
 }
 // Return whether or not lightmode should be used
 function getLightmode() {
@@ -89,11 +120,11 @@ function getLightmode() {
             if (window.matchMedia("(prefers-color-scheme: light)").matches) return true;
             if (window.matchMedia("(prefers-color-scheme: dark)").matches) return false;
             else {
-                console.log("[Lightmode Error]: Mode was auto, but no type was detected. Defaulting to light mode.");
+                info("Mode was auto, but no type was detected. Defaulting to light mode.", "Lightmode");
                 return true;
             }
         default:
-            console.error("[Lightmode Error]: localStorage item 'lightmode' returned neither dark, light, or auto. Defaulting to light mode.");
+            err("localStorage item 'lightmode' returned neither dark, light, or auto. Defaulting to light mode.", "Lightmode");
             return true;
     }
 }
@@ -128,12 +159,14 @@ window.showAlert = showAlert;
 // Handle cookie accept/decline
 function manageCookies(status) {
     if (status) {
-        console.log("Cookies Accepted.");
+        info("Accepted.", "Cookies");
         loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
         localStorage.setItem("cookies", JSON.stringify({ value: true, time: Date.now() }));
-    } else if (status === false) (console.log("Cookies Declined."), localStorage.setItem("cookies", JSON.stringify({ value: false, time: Date.now() })));
-    else {
-        console.log(`When calling function manageCookies in script.js, status gave the value: ${status} instead of true or false.`);
+    } else if (status === false) {
+        info("Declined.", "Cookies");
+        localStorage.setItem("cookies", JSON.stringify({ value: false, time: Date.now() }))
+    } else {
+        info(`When calling function manageCookies in script.js, status gave the value: ${status} instead of true or false.`, "Cookies");
     }
     document.getElementById("cookies")?.remove();
 }
@@ -169,7 +202,7 @@ function addCookiesBar() {
 // Initial check (All pages)
 
 // Default localStorage values
-Object.entries({ "g.options": '{"exitCorner":"top-left","sort":"none"}', lightmode: "auto" }).forEach(([key, value]) => {
+Object.entries({ lightmode: "auto" }).forEach(([key, value]) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, value);
 });
 // Lightmode
@@ -189,18 +222,20 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 });
 // Cookies Banner
 const privacyData = getJSON("/privacy.json");
-const cookiesUpdated = new Date(privacyData.newest);
-let cookies;
-if (!localStorage.getItem("cookies")) addCookiesBar();
-else {
-    cookies = JSON.parse(localStorage.getItem("cookies"));
-    if (cookies.time < cookiesUpdated.getTime()) addCookiesBar();
-    if (cookies.value === true) loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
-}
-console.log("Cookies Status: " + cookies?.value);
+if (privacyData.ok) {
+    const cookiesUpdated = new Date(privacyData.data.newest);
+    let cookies;
+    if (!localStorage.getItem("cookies")) addCookiesBar();
+    else {
+        cookies = JSON.parse(localStorage.getItem("cookies"));
+        if (cookies.time < cookiesUpdated.getTime()) addCookiesBar();
+        if (cookies.value === true) loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
+    }
+    info("Status: " + cookies?.value, "Cookies");
+} else info(privacyData.data, "Cookies Error");
 // Eruda
 if (localStorage.getItem("eruda") == "1") loadScript("https://cdn.jsdelivr.net/npm/eruda", () => eruda.init());
 // Check version
 checkLastUpdated();
 
-console.log("Initial Code Completed.");
+info("Initial Code Completed.", "Script");

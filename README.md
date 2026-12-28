@@ -5,7 +5,7 @@ My main website that is automatically uploaded to [https://jazhdo.github.io](htt
 ## Update Log
 
 - ### v0.2.5 (4/23/2026)
-    > Hidden game site in a invisible button next to the lightmode toggle and added four games.
+    > Hid game site in a invisible button next to the lightmode toggle and added four games.
 - ### v0.2.4 (4/16/2026)
     > Added auto adjusting holidays on home page.
 - ### v0.2.3 (3/27/2026)

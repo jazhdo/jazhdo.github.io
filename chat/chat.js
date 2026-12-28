@@ -464,7 +464,7 @@ onAuthStateChanged(auth, async (user) => {
     // Detect if user is logged in or not. If not, this leads them to the login page to be redirected back here.
     if (!user) {
         alert("Please login to access the chat service. This is implemented for safety reasons.")
-        window.location.href = '/login.html?redirect=/chat/';
+        window.location.href = '/settings.html';
     };
     // Below should be code to run after firebase firestore load
     const q = query(messageCollection, where('participants', 'array-contains', user.uid), orderBy('updatedAt', 'desc'));

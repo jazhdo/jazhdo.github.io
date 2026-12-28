@@ -164,10 +164,14 @@ const pages = {
         Theme: {
             type: "select",
             values: () => {
-                return ["auto", "light", "dark"];
+                return ["Auto", "Light", "Dark"];
             },
             value: () => {
-                return localStorage.getItem("lightmode");
+                return {
+                    "auto": "Auto",
+                    "light": "Light",
+                    "dark": "Dark"
+                }[localStorage.getItem("lightmode")];
             },
             set: value => {
                 localStorage.setItem("lightmode", ["auto", "light", "dark"][value]);
@@ -176,41 +180,53 @@ const pages = {
             },
         },
         Games: { type: "heading" },
-        "Exit Button Corner": {
+        "Exit Button Location": {
             type: "select",
             values: () => {
-                return ["top-left", "top-right", "bottom-left", "bottom-right"];
+                return ["Top Left", "Top Right", "Bottom Left", "Bottom Right", "Backtick(`) Button", "Escape(esc) Button"];
             },
             value: () => {
-                return JSON.parse(localStorage.getItem("g.options")).exitCorner;
+                return {
+                    "top-left": "Top Left",
+                    "top-right": "Top Right",
+                    "bottom-left": "Bottom Left",
+                    "bottom-right": "Bottom Right",
+                    "backtick-button": "Backtick(`) Button",
+                    "escape-button": "Escape(esc) Button"
+                }[JSON.parse(localStorage.getItem("g.options"))?.exitCorner || "top-left"];
             },
             set: value => {
                 const current = JSON.parse(localStorage.getItem("g.options"));
-                current.exitCorner = ["top-left", "top-right", "bottom-left", "bottom-right"][value];
+                current.exitCorner = ["top-left", "top-right", "bottom-left", "bottom-right", "backtick-button", "escape-button"][value];
                 localStorage.setItem("g.options", JSON.stringify(current));
             },
         },
         "Game Sort": {
             type: "select",
             values: () => {
-                return ["none", "reverse", "az", "za"];
+                return ["Newest", "Oldest", "Alphabetical", "Reverse Alphabetical"];
             },
             value: () => {
-                return JSON.parse(localStorage.getItem("g.options")).sort;
+                return {
+                    "newest": "Newest",
+                    "oldest": "Oldest",
+                    "az": "Alphabetical",
+                    "za": "Reverse Alphabetical"
+                }[JSON.parse(localStorage.getItem("g.options"))?.sort || "newest"];
             },
             set: value => {
                 const current = JSON.parse(localStorage.getItem("g.options"));
-                current.sort = ["none", "reverse", "az", "za"][value];
+                current.sort = ["newest", "oldest", "az", "za"][value];
                 localStorage.setItem("g.options", JSON.stringify(current));
             },
         },
         Holidays: {
             type: "select",
             values: () => {
-                return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
+                return ["Default", "1", "2", "3", 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
             },
             value: () => {
-                return Number(localStorage.getItem("holidays")) || 5;
+                return localStorage.getItem("holidays") || "Default";
             },
             set: value => {
                 localStorage.setItem("holidays", value);
@@ -275,7 +291,7 @@ const pages = {
         },
     },
     Dev: {
-        login: true,
+        login: false,
         title: "Developer Settings & Tools",
         Eruda: {
             type: "toggle",

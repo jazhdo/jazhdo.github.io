@@ -11,7 +11,14 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 // https://firebase.google.com/docs/reference/js/auth.md
 
 // Firebase configuration
-const firebaseConfig = { apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA", authDomain: "jazhdo-backend.firebaseapp.com", projectId: "jazhdo-backend", storageBucket: "jazhdo-backend.firebasestorage.app", messagingSenderId: "535780894340", appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1" };
+const firebaseConfig = {
+    apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA",
+    authDomain: "jazhdo-backend.firebaseapp.com",
+    projectId: "jazhdo-backend",
+    storageBucket: "jazhdo-backend.firebasestorage.app",
+    messagingSenderId: "535780894340",
+    appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1"
+};
 
 // Variables
 const app = initializeApp(firebaseConfig);
@@ -51,7 +58,8 @@ onAuthStateChanged(auth, async user => {
         const usersSnap = await getDoc(userRef);
         const data = usersSnap?.data();
         if (!data.pfp) {
-            console.log("[Profile]: Setting values to default.");
+            const now = new Date();
+            console.info(`[${now.toISOString()}] [Profile]: Setting values to default.`);
             const fallback = { pfp: { letter: data.displayName?.charAt(0).toUpperCase() || user.uid.charAt(0).toUpperCase(), border: "black", color: "white", background: "gray" } };
             await setDoc(doc(db, "users", user.uid), fallback, { merge: true });
             localStorage.setItem("pfp", btoa(JSON.stringify(fallback)));

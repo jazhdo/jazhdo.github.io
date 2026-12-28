@@ -26,22 +26,6 @@ function commaCounter() {
 function fullScreen(element) {
     element.fullscreenElement ? element.exitFullscreen() : element.requestFullscreen();
 }
-// Broken for hex (base16) function
-function binary2bases(baseNumber, binary) {
-    if (!/^[01]+$/.test(binary)) console.error('Error: String must be binary.');
-    const list = String(binary).match(new RegExp(`.{1,${Math.log2(baseNumber)}}`, 'g'));
-    const base = (baseNumber == '64')?['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/',]:(baseNumber == '16')?['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f']:[''];
-    let result = "";
-    list.forEach((e, i) => {
-        if (i == list.length - 1) while (e.length < Math.log2(baseNumber)) e += '0';
-        let decimal = 0;
-        e.split('').reverse().forEach((a, i) => { decimal += Number(a)*(2**i); });
-        result += base[decimal];
-    });
-    if (baseNumber == '64') while (result.length%4 > 0) result += '=';
-    if (baeseNumber == '16') result = '0x' + result;
-    return result
-}
 // Mod is '%'
 function flip(number) { return String(number).split('').reverse().join(''); }
 function commaNumber(oldNumber) {
@@ -70,7 +54,6 @@ function rgb2hex(r, g, b) {
     [r, g, b].forEach((e) => {
         let digit1 = Math.floor(e/16);
         let digit2 = e%16;
-        console.log(digit1, digit2);
         let return1, return2;
         if (digit1 <= 9) return1 = digit1;
         else if (digit1 > 9 && digit1 <= 15) return1 = letters[digit1 - 10];
