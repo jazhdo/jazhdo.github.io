@@ -34,7 +34,12 @@ function loadScript(url, callback = () => {}) {
     };
     document.head.appendChild(script);
 }
-// Fetch JSON data
+/**
+ * Fetch JSON data
+ * 
+ * @param {string} url 
+ * @returns The JSON data in the format of {ok: true, data: JSON_Data} if OK and {ok: false, data: (int)status} if not
+ */
 async function getJSON(url) {
     let response;
     try {
@@ -68,8 +73,15 @@ async function copy(text) {
         err(e, "Copy");
     }
 }
-// Test if online
+/**
+ * Test if online
+ * 
+ * @returns Whether or not we are online
+ */
 async function networkTest() {
+    // If client is not connected to any interfaces
+    if (!navigator.onLine) return false;
+
     let response = await getJSON("https://jazhdo.pages.dev");
     if (response.ok) return true;
     response = await getJSON("https://jazhdo.github.io");
@@ -99,7 +111,7 @@ async function afterCookies() {
     // Possibly add data collection in the future
     const parser = new UAParser();
     const userAgent = parser.getResult();
-    const now = new Date();
+    // const now = new Date();
     console.log(userAgent);
 }
 // Check and update mode
@@ -129,12 +141,13 @@ function getLightmode() {
     }
 }
 // Response to the light mode/dark mode button being clicked (Not set light mode)
+const lightmodeElement = document.getElementById("lightmode");
 function lightmode() {
     let mode = localStorage.getItem("lightmode");
     let modes = ["auto", "light", "dark"];
     localStorage.setItem("lightmode", modes[(modes.indexOf(mode) + 1) % 3]);
     updateMode();
-    document.getElementById("lightmode").innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
+    lightmodeElement.innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
 }
 // Show a custom alert instead of alert() (non-blocking)
 function showAlert(message) {
@@ -172,12 +185,9 @@ function manageCookies(status) {
 }
 // Show cookies banner
 function addCookiesBar() {
-    const box = document.createElement("div");
-    const heading = document.createElement("h2");
-    const text = document.createElement("p");
-    const privacyLink = document.createElement("a");
-    const acceptButton = document.createElement("button");
-    const declineButton = document.createElement("button");
+    const box = document.createElement("div"), heading = document.createElement("h2"),
+    text = document.createElement("p"), privacyLink = document.createElement("a"),
+    acceptButton = document.createElement("button"), declineButton = document.createElement("button");
 
     heading.innerText = "This website uses data storage tools.";
     privacyLink.innerText = "privacy policy";
@@ -185,8 +195,8 @@ function addCookiesBar() {
     acceptButton.innerText = "Accept";
     declineButton.innerText = "Decline";
 
-    acceptButton.addEventListener("click", () => manageCookies(true));
-    declineButton.addEventListener("click", () => manageCookies(false));
+    acceptButton.onclick = () => manageCookies(true);
+    declineButton.onclick = () => manageCookies(false);
 
     box.id = "cookies";
     heading.className = "cookieheading";
@@ -207,7 +217,7 @@ Object.entries({ lightmode: "auto" }).forEach(([key, value]) => {
 });
 // Lightmode
 updateMode();
-if (document.getElementById("lightmode")) document.getElementById("lightmode").innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
+if (lightmodeElement) lightmodeElement.innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
 // Add lightmode button
 const lightmodeButton = document.createElement("button");
 lightmodeButton.id = "lightmode";
@@ -215,7 +225,7 @@ lightmodeButton.className = "footer";
 lightmodeButton.textContent = "Current Mode: " + localStorage.getItem("lightmode");
 if (!getLightmode()) lightmodeButton.classList.add("darkmode");
 document.querySelectorAll('a[href="/terms.html"]')[0].after(lightmodeButton);
-document.getElementById("lightmode").addEventListener("click", lightmode);
+lightmodeElement.onclick = lightmode;
 // Listen for changes
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (localStorage.getItem("lightmode") == "auto") updateMode();
@@ -233,7 +243,7 @@ if (privacyData.ok) {
     }
     info("Status: " + cookies?.value, "Cookies");
 } else info(privacyData.data, "Cookies Error");
-// Eruda
+// Eruda for mobile debugging
 if (localStorage.getItem("eruda") == "1") loadScript("https://cdn.jsdelivr.net/npm/eruda", () => eruda.init());
 // Check version
 checkLastUpdated();

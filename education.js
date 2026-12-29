@@ -17,7 +17,8 @@ setTimeout(() => {
         document.getElementById("main").after(frame);
         document.getElementsByTagName("footer")[0].remove();
         document.getElementsByTagName('header')[0].remove();
-        clearInterval(intervalId);
+        // Stop the refresh of the homepage dates
+        continueRefreshingDate = false;
         document.getElementById('main').remove();
     });
     document.querySelector("#lightmode.footer").after(educational);

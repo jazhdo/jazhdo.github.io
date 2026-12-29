@@ -1,5 +1,10 @@
 /* v0.2.5 */
 
+/* Root */
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
 /* Heading/Navigation */
 header {
     background-color: lightgreen;
@@ -53,7 +58,6 @@ a.navbutton {
     background-color: #a4ffa4;
     border-radius: 5vw;
     color: black;
-    font-family: Arial;
     -webkit-user-select: none;
     -moz-user-select: none;
     user-select: none;
@@ -83,7 +87,7 @@ button:hover {
 }
 button {
     border-radius: 100px;
-    background-color: rgb(164, 255, 164);
+    background-color: #a4ffa4;
     border-color: lightgreen;
     margin: 1vw;
     width: fit-content;
@@ -106,19 +110,14 @@ body {
     flex-direction: column;
     min-height: 100vh;
 }
-p,
-li,
-a#goBack {
+p, li, a#goBack {
     font-size: 1.5vw;
     margin: 0.5vw 1.5vw;
 }
-label,
-input,
-textarea {
+label, input, textarea {
     margin: 0.5vw 1.5vw;
 }
-ul,
-ol {
+ul, ol {
     padding-left: 1vw;
 }
 .webview {
@@ -148,8 +147,7 @@ footer {
     -moz-user-select: none;
     user-select: none;
 }
-.footer,
-button.footer {
+.footer, button.footer {
     display: inline-block;
     color: black;
     margin: 1vw;
@@ -162,7 +160,6 @@ button.footer:hover {
 }
 #lightmode {
     display: inline-block;
-    font-family: "Times New Roman", Times;
     background-color: lightgreen;
 }
 
@@ -193,7 +190,7 @@ button.footer:hover {
     position: relative;
     display: inline;
     width: 10vw;
-    background-color: rgb(164, 255, 164);
+    background-color: #a4ffa4;
     border: none;
     padding: 1vw 2vw;
     border-radius: 5vw;
@@ -210,7 +207,7 @@ button.footer:hover {
 button.counter {
     margin: 0px;
     border-radius: 0px;
-    background-color: rgb(164, 255, 164);
+    background-color: #a4ffa4;
     border: lightgreen 4px solid;
     padding: 1vw;
     font-size: 2vw;
@@ -245,7 +242,7 @@ a.blogfind {
     border-width: 0px 0.2vw;
     border-style: solid;
     border-color: black;
-    background-color: rgb(164, 255, 164);
+    background-color: #a4ffa4;
     display: inline;
     -webkit-user-select: none;
     -moz-user-select: none;
@@ -260,10 +257,9 @@ a.blogbutton {
     padding: 0.5vw 1.5vw;
     margin: 5px;
     font-size: 2vw;
-    background-color: rgb(164, 255, 164);
+    background-color: #a4ffa4;
     border-radius: 100px;
     color: black;
-    font-family: Arial;
 }
 
 /* Contact form */
@@ -310,6 +306,7 @@ div.posts {
 
 /* The modifications of the webpage for different screen sizes (Increase in size for smaller screen widthes) */
 /* To be turned into clamp sizes in css recode */
+/* TODO: Turn into clamp sizes omg why was this hardcoded */
 @media (max-width: 450px) {
     nav {
         flex-direction: column;

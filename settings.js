@@ -1,6 +1,6 @@
 // Firebase stuff
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, getDoc, setDoc, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, doc, getDoc, setDoc, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import pako from "https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.esm.mjs";
 
@@ -10,7 +10,14 @@ import pako from "https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.esm.mjs";
 // https://firebase.google.com/docs/reference/js/auth.md
 
 // Firebase configuration
-const firebaseConfig = { apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA", authDomain: "jazhdo-backend.firebaseapp.com", projectId: "jazhdo-backend", storageBucket: "jazhdo-backend.firebasestorage.app", messagingSenderId: "535780894340", appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1" };
+const firebaseConfig = {
+    apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA",
+    authDomain: "jazhdo-backend.firebaseapp.com",
+    projectId: "jazhdo-backend",
+    storageBucket: "jazhdo-backend.firebasestorage.app",
+    messagingSenderId: "535780894340",
+    appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1"
+};
 
 // Variables
 const app = initializeApp(firebaseConfig);
@@ -78,12 +85,8 @@ const pages = {
         "Profile Pic": { type: "heading" },
         "Font Color": {
             type: "select",
-            values: () => {
-                return ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"];
-            },
-            value: () => {
-                return JSON.parse(atob(localStorage.getItem("pfp"))).color;
-            },
+            values: () => ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"],
+            value: () => JSON.parse(atob(localStorage.getItem("pfp"))).color,
             set: async value => {
                 const old = JSON.parse(atob(localStorage.getItem("pfp")));
                 old.color = ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"][value];
@@ -94,12 +97,8 @@ const pages = {
         },
         "Background Color": {
             type: "select",
-            values: () => {
-                return ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"];
-            },
-            value: () => {
-                return JSON.parse(atob(localStorage.getItem("pfp"))).background;
-            },
+            values: () => ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"],
+            value: () => JSON.parse(atob(localStorage.getItem("pfp"))).background,
             set: async value => {
                 const old = JSON.parse(atob(localStorage.getItem("pfp")));
                 old.background = ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"][value];

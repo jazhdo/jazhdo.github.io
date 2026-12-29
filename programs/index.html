@@ -9,133 +9,132 @@
         <link rel="stylesheet" href="/darkmode.css" />
         <link rel="icon" href="/icon.png" />
         <style>
-            /* Header */
-            #toptitle:hover {
-                cursor: pointer;
-            }
-            /* Main element */
-            #main {
-                background-color: white;
-                padding: 2% 5%;
-                margin: 0px;
-            }
-            #main.darkmode {
-                background-color: #121212;
-            }
-            /* Content container */
-            #content {
-                display: flex;
-                gap: 20px;
-                font-size: 0px;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-            /* Icons */
-            .option {
-                padding: 0px;
-                border: 0.25vw rgba(0, 0, 0, 0.7) solid;
-                border-radius: clamp(40px, 2vw, 100px);
-                display: inline-block;
-                overflow: hidden;
-                position: relative;
-            }
-            .option.darkmode {
-                border-color: lightgray;
-            }
-            a.option img {
-                display: block;
-                object-fit: cover;
-                object-position: center;
-                --cross-size: clamp(150px, 8vw, 300px);
-                width: var(--cross-size);
-                height: var(--cross-size);
-            }
-            span.label {
-                opacity: 0;
-                transition: opacity 0.3s;
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                background-color: rgba(0, 0, 0, 0.7);
-                color: white;
-                padding: clamp(5px, 0.5vw, 10px) clamp(10px, 1vw, 20px);
-                font-size: clamp(13px, 2.5vw, 20px);
-                line-height: normal;
-                text-align: center;
-            }
-            a.option:hover {
-                cursor: grab;
-            }
-            a.option:hover span.label {
-                opacity: 1;
-            }
-            /* Credits */
-            #credits {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                text-align: center;
-            }
-            #credits-title {
-                display: flex;
-                align-items: center;
-                justify-content: space-evenly;
-                background-color: darkgray;
-                user-select: none;
-            }
-            #credits-title:hover {
-                cursor: pointer;
-            }
-            #credits-content {
-                background-color: lightgray;
-            }
-            #credits-title.darkmode {
-                background-color: dimgray;
-            }
-            #credits-content.darkmode {
-                background-color: gray;
-            }
-            #credits-content.darkmode p a {
-                color: lightblue;
-            }
-            #credits-content p {
-                margin-top: 10px;
-            }
-            footer {
-                margin: 0px;
-            }
-            /* Program Display */
-            #exit {
-                position: fixed;
-                font-size: 20px;
-                margin: 0px;
-                padding: 0px 5px;
-                z-index: 1000000000;
-                font-family: Arial, Helvetica, sans-serif;
-            }
-            #background {
-                height: 100vh;
-                width: 100vw;
-                display: flex;
-                align-items: center;
-                position: fixed;
-            }
-            #view {
-                position: fixed;
-                height: 100vh;
-                width: 100vw;
-                top: 0px;
-                left: 0px;
-                z-index: 1000000;
-                border: none;
-            }
-            /* In case device is touch and there is no hover */
-            @media (any-hover: none) {
-                span.label {
-                    opacity: 1;
-                }
-            }
+/* Header */
+#toptitle:hover {
+    cursor: pointer;
+}
+/* Main element */
+#main {
+    background-color: white;
+    padding: 2% 5%;
+    margin: 0px;
+}
+#main.darkmode {
+    background-color: #121212;
+}
+/* Content container */
+#content {
+    display: flex;
+    gap: 20px;
+    font-size: 0px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+/* Icons */
+.option {
+    padding: 0px;
+    border: 0.25vw rgba(0, 0, 0, 0.7) solid;
+    border-radius: clamp(40px, 2vw, 100px);
+    display: inline-block;
+    overflow: hidden;
+    position: relative;
+}
+.option.darkmode {
+    border-color: lightgray;
+}
+a.option img {
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    --cross-size: clamp(150px, 8vw, 300px);
+    width: var(--cross-size);
+    height: var(--cross-size);
+}
+span.label {
+    opacity: 0;
+    transition: opacity 0.3s;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: clamp(5px, 0.5vw, 10px) clamp(10px, 1vw, 20px);
+    font-size: clamp(13px, 2.5vw, 20px);
+    line-height: normal;
+    text-align: center;
+}
+a.option:hover {
+    cursor: grab;
+}
+a.option:hover span.label {
+    opacity: 1;
+}
+/* Credits */
+#credits {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+#credits-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    background-color: darkgray;
+    user-select: none;
+}
+#credits-title:hover {
+    cursor: pointer;
+}
+#credits-content {
+    background-color: lightgray;
+}
+#credits-title.darkmode {
+    background-color: dimgray;
+}
+#credits-content.darkmode {
+    background-color: gray;
+}
+#credits-content.darkmode p a {
+    color: lightblue;
+}
+#credits-content p {
+    margin-top: 10px;
+}
+footer {
+    margin: 0px;
+}
+/* Program Display */
+#exit {
+    position: fixed;
+    font-size: 20px;
+    margin: 0px;
+    padding: 0px 5px;
+    z-index: 1000000000;
+}
+#background {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    position: fixed;
+}
+#view {
+    position: fixed;
+    height: 100vh;
+    width: 100vw;
+    top: 0px;
+    left: 0px;
+    z-index: 1000000;
+    border: none;
+}
+/* In case device is touch and there is no hover */
+@media (any-hover: none) {
+    span.label {
+        opacity: 1;
+    }
+}
         </style>
     </head>
     <body>
