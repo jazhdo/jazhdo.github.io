@@ -1,40 +1,51 @@
+---
+interface Props {
+    title: string
+}
+
+const { title } = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-        <title>Settings - jazhdo</title>
+        <meta name="description" content="This is Jazhdo's personal website. Services: Chat and Blog." />
+		<meta name="generator" content={Astro.generator} />
+        <title>{title} - jazhdo</title>
         <link rel="stylesheet" href="/style.css" />
         <link rel="stylesheet" href="/darkmode.css" />
-        <link rel="stylesheet" href="/settings.css" />
         <link rel="icon" href="/icon.png" />
     </head>
     <body>
         <header>
             <div id="header-top">
                 <a href="/" draggable="false" id="toptitle">jazhdo</a>
+                <div id="pancake">
+                    <hr>
+                    <hr>
+                    <hr>
+                </div>
+                <div id="pancake-menu">
+
+                </div>
             </div>
-            <nav>
-                <a href="/" draggable="false" class="navbutton">Home</a>
-                <a href="/blog/" draggable="false" class="navbutton">Blog</a>
-                <a href="/contact.html" draggable="false" class="navbutton">Contact</a>
-                <a href="/about.html" draggable="false" class="navbutton">About</a>
-            </nav>
+            <slot name="nav"/>
         </header>
-        <div id="main">
-            <noscript>Enable Javascript to use settings.</noscript>
-            <div id="menu"></div>
-            <div id="content"></div>
-        </div>
+        <slot />
         <footer>
             <h2 style="display: none">Footer:</h2>
             <p id="darktest" class="footer">v0.2.5 - jazhdo</p>
             <a class="footer" href="/privacy.html">Privacy</a>
             <a class="footer" href="/terms.html">Terms</a>
-            <script type="module" src="/backend.js"></script>
-            <script src="/script.js"></script>
-            <script type="module" src="/settings.js"></script>
+            <script is:inline type="module" src="/backend.js"></script>
+            <script is:inline src="/script.js"></script>
+            <!-- Educational content -->
+            <script is:inline src="/education.js"></script>
+            <!-- Extra scripts -->
+            <slot name="script" />
         </footer>
     </body>
 </html>

@@ -5,7 +5,7 @@ import MainLayout from '../MainLayout.astro';
 // Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
-<MainLayout>
+<MainLayout title="Home">
     <div id="main">
         <h1>Home</h1>
         <h2>Site Info</h2>
@@ -30,8 +30,8 @@ import MainLayout from '../MainLayout.astro';
     </div>
     <div slot="script">
         <!-- Lunar New Year calculation library -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.4/lunar.js"></script>
-        <script>
+        <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.4/lunar.js"></script>
+        <script is:inline>
 // @ts-nocheck
 const holidays = {
     "New Year's Day": { date: [1, 1], sources: {} },
@@ -182,7 +182,7 @@ function parseDate(year, date) {
 }
 // Check if any of the holidays are today
 function checkToday() {
-    Object.entries(holidays).forEach(([key, value]: [string, {date: number[] | ((year: number) => Date), sources: Record<string, string>}]) => {
+    Object.entries(holidays).forEach((/** @type {[string, {date: number[] | ((year: number) => Date), sources: Record<string, string>}]} */ [key, value]) => {
         const date = parseDate(today.getFullYear(), value.date);
         if (today.getDate() == date.getDate() && today.getMonth() == date.getMonth()) {
             let message = document.createElement("p");
@@ -218,7 +218,7 @@ let holidayDetection = true;
 document.getElementById("until0").innerText = "Upcoming Important Dates:";
 refreshDates();
 // Repeat every animation frame for the most accurate time
-let lastTimeSeconds: number | null = null, continueRefreshingDate = true;
+let /** @type {number | null} */ lastTimeSeconds = null, continueRefreshingDate = true;
 function dateRefreshAnimationFrame() {
     if ((new Date()).getSeconds() !== lastTimeSeconds) refreshDates();
 

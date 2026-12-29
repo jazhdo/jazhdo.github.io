@@ -21,7 +21,12 @@ function err(error, process) {
     console.error(`[${now.toISOString()}] [${process} Error]: ${error}`);
     alert(process + " gave error: " + error);
 }
-// Load a script after page loads
+/**
+ * Load a script after page loads
+ * 
+ * @param {string} url The url of the script to load
+ * @param {() => {}} callback What to run afterwards
+ */
 function loadScript(url, callback = () => {}) {
     info("Loading " + url, "Dynamic Script");
     let script = document.createElement("script");
@@ -64,7 +69,11 @@ async function getJSON(url) {
         }
     }
 }
-// Copy text to clipboard
+/**
+ * Copy text to clipboard
+ * 
+ * @param {string} text The text to copy
+ */
 async function copy(text) {
     try {
         await navigator.clipboard.writeText(text);
@@ -105,7 +114,9 @@ async function checkLastUpdated() {
         info("Up to date (v" + latestVersion.join(".") + " & v" + currentVersion.join(".") + ").", "Version");
     }
 }
-// Stuff to run after cookies have been accepted
+/**
+ * Stuff to run after cookies have been accepted
+ */
 async function afterCookies() {
     // Analytics
     // Possibly add data collection in the future
@@ -114,13 +125,19 @@ async function afterCookies() {
     // const now = new Date();
     console.log(userAgent);
 }
-// Check and update mode
+/**
+ * Check and update mode
+ */
 function updateMode() {
     const mode = getLightmode();
     document.querySelectorAll("*").forEach(e => (mode ? e.classList.remove("darkmode") : e.classList.add("darkmode")));
     info("Color theme updated to " + (mode ? "light" : "dark") + ".", "Lightmode");
 }
-// Return whether or not lightmode should be used
+/**
+ * Determines whether or not lightmode is to be used
+ * 
+ * @returns whether or not lightmode should be used
+ */
 function getLightmode() {
     let mode = localStorage.getItem("lightmode");
     switch (mode) {
@@ -137,17 +154,9 @@ function getLightmode() {
             }
         default:
             err("localStorage item 'lightmode' returned neither dark, light, or auto. Defaulting to light mode.", "Lightmode");
+            localStorage.setItem("lightmode", "light");
             return true;
     }
-}
-// Response to the light mode/dark mode button being clicked (Not set light mode)
-const lightmodeElement = document.getElementById("lightmode");
-function lightmode() {
-    let mode = localStorage.getItem("lightmode");
-    let modes = ["auto", "light", "dark"];
-    localStorage.setItem("lightmode", modes[(modes.indexOf(mode) + 1) % 3]);
-    updateMode();
-    lightmodeElement.innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
 }
 // Show a custom alert instead of alert() (non-blocking)
 function showAlert(message) {
@@ -163,15 +172,18 @@ function showAlert(message) {
     content.append(message);
     button.innerText = "OK";
 
-    button.addEventListener("click", () => document.getElementById("customAlert").remove());
+    button.onclick = document.getElementById("customAlert").remove;
 
     box.append(content, button);
     document.getElementById("main").after(box);
 }
-window.showAlert = showAlert;
-// Handle cookie accept/decline
+/**
+ * Handle cookie accept/decline
+ * 
+ * @param {boolean} status 
+ */
 function manageCookies(status) {
-    if (status) {
+    if (status === true) {
         info("Accepted.", "Cookies");
         loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
         localStorage.setItem("cookies", JSON.stringify({ value: true, time: Date.now() }));
@@ -215,21 +227,32 @@ function addCookiesBar() {
 Object.entries({ lightmode: "auto" }).forEach(([key, value]) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, value);
 });
+
 // Lightmode
 updateMode();
-if (lightmodeElement) lightmodeElement.innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
 // Add lightmode button
 const lightmodeButton = document.createElement("button");
 lightmodeButton.id = "lightmode";
 lightmodeButton.className = "footer";
 lightmodeButton.textContent = "Current Mode: " + localStorage.getItem("lightmode");
+/**
+ * Response to the light mode/dark mode button being clicked (Not set light mode)
+ */
+function lightmode() {
+    let mode = localStorage.getItem("lightmode");
+    let modes = ["auto", "light", "dark"];
+    localStorage.setItem("lightmode", modes[(modes.indexOf(mode) + 1) % 3]);
+    updateMode();
+    lightmodeButton.innerHTML = "Current Mode: " + localStorage.getItem("lightmode");
+}
+lightmodeButton.onclick = lightmode;
 if (!getLightmode()) lightmodeButton.classList.add("darkmode");
 document.querySelectorAll('a[href="/terms.html"]')[0].after(lightmodeButton);
-lightmodeElement.onclick = lightmode;
 // Listen for changes
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (localStorage.getItem("lightmode") == "auto") updateMode();
+    if (localStorage.getItem("lightmode") === "auto") updateMode();
 });
+
 // Cookies Banner
 const privacyData = getJSON("/privacy.json");
 if (privacyData.ok) {

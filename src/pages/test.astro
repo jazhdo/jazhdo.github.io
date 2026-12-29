@@ -1,0 +1,32 @@
+---
+import MainLayout from "../MainLayout.astro";
+---
+
+<MainLayout title="Testing">
+    <div id="main">
+        <h1>Test Page (H1 Element)</h1>
+        <h2>H2 Element</h2>
+        <p>This is a test page for testing purposes. (P Element)</p>
+
+        <h2 class="counter">Counter</h2>
+        <button id="disableCounter" onclick="disableCounterPreset()">Click to disable counter settings</button>
+        <form id="counterForm">
+            <label for="number">Type the number to start with if you want here.</label>
+            <input type="number" id="presetCounter">
+            <button type="submit">Click to set</button>
+        </form>
+        <button id="counterSettings" onclick="commaCounter()">Click to add/take away commas</button>
+        <h2 class="counter" id="counterDisplay">0</h2>
+        <div class="counter">
+            <button class="counter" onclick="addCounter()">Add 1</button>
+            <button class="counter" onclick="minusCounter()">Minus 1</button>
+            <button class="counter" onclick="resetCounter()">Reset</button>
+        </div>
+        <img id="imgElement">
+        <button onclick="fullScreen(document.getElementById('imgElement'))">Toggle fullscreen</button>
+    </div>
+    <div slot="script">
+        <script src="/test.js"></script>
+        <script src="/rpi-cam.js"></script>
+    </div>
+</MainLayout>

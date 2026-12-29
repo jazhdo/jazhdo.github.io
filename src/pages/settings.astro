@@ -1,0 +1,13 @@
+---
+import MainLayout from "../MainLayout.astro";
+---
+
+<MainLayout title="Settings">
+    <div id="main">
+        <link rel="stylesheet" href="/settings.css" />
+        <noscript>Enable Javascript to use settings.</noscript>
+        <div id="menu"></div>
+        <div id="content"></div>
+    </div>
+    <script is:inline type="module" src="/settings.js" slot="script"></script>
+</MainLayout>
