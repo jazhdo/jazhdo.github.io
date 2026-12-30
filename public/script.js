@@ -3,8 +3,8 @@
 /**
  * Handle info logs
  * 
- * @param {String} data 
- * @param {String} process 
+ * @param {string} data 
+ * @param {string} process 
  */
 function info(data, process) {
     const now = new Date();
@@ -13,13 +13,13 @@ function info(data, process) {
 /**
  * Handle error logs
  * 
- * @param {String} error 
- * @param {String} process 
+ * @param {string} error The error message
+ * @param {string} process The process that errored
+ * @param {boolean} toAlert Whether or not to show it as a alert to the client (default true)
  */
-function err(error, process) {
-    const now = new Date();
-    console.error(`[${now.toISOString()}] [${process} Error]: ${error}`);
-    alert(process + " gave error: " + error);
+function err(error, process, toAlert = true) {
+    console.error(`[${(new Date()).toISOString()}] [${process} Error]: ${error}`);
+    if (toAlert) alert(process + " gave error: " + error);
 }
 /**
  * Load a script after page loads
@@ -91,9 +91,9 @@ async function networkTest() {
     // If client is not connected to any interfaces
     if (!navigator.onLine) return false;
 
-    let response = await getJSON("https://jazhdo.pages.dev");
+    let response = await fetch("https://jazhdo.pages.dev");
     if (response.ok) return true;
-    response = await getJSON("https://jazhdo.github.io");
+    response = await fetch("https://jazhdo.github.io");
     if (response.ok) return true;
     return false;
 }
@@ -101,15 +101,15 @@ async function networkTest() {
 async function checkLastUpdated() {
     const currentVersion = document.getElementById("darktest").textContent.match(/v(\d+).(\d+).(\d+)/).slice(1, 4);
     if (!(await networkTest())) {
-        err("Network offline.", "Version");
+        err("Network offline.", "Version", false);
         return;
     }
     let response = await getJSON("https://api.github.com/repos/jazhdo/jazhdo.github.io/commits?per_page=1");
     if (!response.ok) return;
-    const latestVersion = response.data[0].commit.message.match(/v(\d+).(\d+).(\d+)/).slice(1, 4);
+    const latestVersion = response.data[0].commit.message.match(/v(\d+).(\d+).(\d+)/)?.slice(1, 4);
+    if (!latestVersion) return;
     if (currentVersion[0] !== latestVersion[0] || currentVersion[1] !== latestVersion[1] || currentVersion[2] !== latestVersion[2]) {
-        let versionReport = "(Latest: v" + latestVersion.join(".") + ", Current: v" + currentVersion.join(".") + ").";
-        err("Version outdated. Please hard refresh the page to get the latest content " + versionReport, "Version");
+        err(`Version outdated. Please hard refresh the page to get the latest content (Latest: v${latestVersion.join(".")}, Current: v${currentVersion.join(".")}).`, "Version");
     } else {
         info("Up to date (v" + latestVersion.join(".") + " & v" + currentVersion.join(".") + ").", "Version");
     }
@@ -158,7 +158,11 @@ function getLightmode() {
             return true;
     }
 }
-// Show a custom alert instead of alert() (non-blocking)
+/**
+ * Show a custom alert instead of alert() (non-blocking)
+ * 
+ * @param {string} message 
+ */
 function showAlert(message) {
     const box = document.createElement("div");
     const content = document.createElement("p");
@@ -167,12 +171,11 @@ function showAlert(message) {
     box.id = "customAlert";
     content.id = "alertMessage";
     button.id = "alertClose";
-    if (!getLightmode()) [box, content, button].forEach(e => (e.className = "darkmode"));
+    if (!getLightmode()) [box, content, button].forEach(e => e.className = "darkmode");
 
     content.append(message);
     button.innerText = "OK";
-
-    button.onclick = document.getElementById("customAlert").remove;
+    button.onclick = () => box.remove();
 
     box.append(content, button);
     document.getElementById("main").after(box);
@@ -180,7 +183,7 @@ function showAlert(message) {
 /**
  * Handle cookie accept/decline
  * 
- * @param {boolean} status 
+ * @param {boolean} status Accepted? then true, otherwise false
  */
 function manageCookies(status) {
     if (status === true) {
@@ -191,7 +194,7 @@ function manageCookies(status) {
         info("Declined.", "Cookies");
         localStorage.setItem("cookies", JSON.stringify({ value: false, time: Date.now() }))
     } else {
-        info(`When calling function manageCookies in script.js, status gave the value: ${status} instead of true or false.`, "Cookies");
+        err(`When calling function manageCookies in script.js, status gave the value: ${status} instead of true or false.`, "Cookies", false);
     }
     document.getElementById("cookies")?.remove();
 }

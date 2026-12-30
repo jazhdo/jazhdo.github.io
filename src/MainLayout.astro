@@ -10,11 +10,14 @@ const { title } = Astro.props;
 
 <BaseLayout title={title}>
     <slot />
-    <nav slot="nav">
+    <Fragment slot="nav">
         <a href="/" draggable="false" class="navbutton">Home</a>
         <a href="/blog/" draggable="false" class="navbutton">Blog</a>
         <a href="/contact.html" draggable="false" class="navbutton">Contact</a>
         <a href="/about.html" draggable="false" class="navbutton">About</a>
-    </nav>
-    <slot slot="script" name="script" />
+    </Fragment>
+    <Fragment slot="script">
+        <script is:inline type="module" src="/backend.js"></script>
+        <slot name="script" />
+    </Fragment>
 </BaseLayout>

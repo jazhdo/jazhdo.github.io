@@ -1,4 +1,6 @@
 ---
+import RootLayout from './RootLayout.astro';
+
 interface Props {
     title: string
 }
@@ -6,20 +8,12 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-        <meta name="description" content="This is Jazhdo's personal website. Services: Chat and Blog." />
-		<meta name="generator" content={Astro.generator} />
-        <title>{title} - jazhdo</title>
+<RootLayout title={title} description="This is Jazhdo's personal website. Services: Chat and Blog.">
+    <Fragment slot="style">
         <link rel="stylesheet" href="/style.css" />
         <link rel="stylesheet" href="/darkmode.css" />
-        <link rel="icon" href="/icon.png" />
-    </head>
-    <body>
+    </Fragment>
+    <Fragment>
         <header>
             <div id="header-top">
                 <a href="/" draggable="false" id="toptitle">jazhdo</a>
@@ -32,7 +26,9 @@ const { title } = Astro.props;
 
                 </div>
             </div>
-            <slot name="nav"/>
+            <nav>
+                <slot name="nav"/>
+            </nav>
         </header>
         <slot />
         <footer>
@@ -40,12 +36,9 @@ const { title } = Astro.props;
             <p id="darktest" class="footer">v0.2.5 - jazhdo</p>
             <a class="footer" href="/privacy.html">Privacy</a>
             <a class="footer" href="/terms.html">Terms</a>
-            <script is:inline type="module" src="/backend.js"></script>
             <script is:inline src="/script.js"></script>
-            <!-- Educational content -->
-            <script is:inline src="/education.js"></script>
             <!-- Extra scripts -->
             <slot name="script" />
         </footer>
-    </body>
-</html>
+    </Fragment>
+</RootLayout>

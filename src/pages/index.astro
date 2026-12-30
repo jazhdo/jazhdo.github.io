@@ -1,8 +1,5 @@
 ---
 import MainLayout from '../MainLayout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <MainLayout title="Home">
@@ -12,7 +9,7 @@ import MainLayout from '../MainLayout.astro';
         <p>This is my personal website where I post stuff.</p>
         <h2>Branches</h2>
         <ul>
-            <li><a href="/chat/">Chat Site</a></li>
+            <li><a href="/chat.html">Chat Site</a></li>
             <li><a href="/blog/">Blog Site</a></li>
         </ul>
         <h2>Comments/Bugs</h2>
@@ -23,12 +20,14 @@ import MainLayout from '../MainLayout.astro';
         </p>
         <h2 id="until0"></h2>
         <noscript>
-            <h2 id="jstestTitle">Javascript Test Results:</h2>
-            <p id="jstest">Javascript is necessary for advanced site operations. Please disable your adblocker or other javascript blocker to access these operations. If you are on a terminal based browser or other browser that doesn't support javascript, please ignore.</p>
-            <button onclick="jstest()" id="jstestButton">Click here to redo the test.</button>
+            <h2>Javascript Test Results:</h2>
+            <p>Javascript is necessary for advanced site operations. Please disable your adblocker or other javascript blocker to access these operations. If you are on a terminal based browser or other browser that doesn't support javascript, please ignore.</p>
+            <button>Click here to redo the test.</button>
         </noscript>
     </div>
-    <div slot="script">
+    <Fragment slot="script">
+        <!-- Educational content -->
+        <script is:inline src="/education.js"></script>
         <!-- Lunar New Year calculation library -->
         <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.4/lunar.js"></script>
         <script is:inline>
@@ -227,5 +226,5 @@ function dateRefreshAnimationFrame() {
 }
 requestAnimationFrame(dateRefreshAnimationFrame);
         </script>
-    </div>
+    </Fragment>
 </MainLayout>

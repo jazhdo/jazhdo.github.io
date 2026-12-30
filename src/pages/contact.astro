@@ -28,73 +28,79 @@ import MainLayout from "../MainLayout.astro";
             <!-- <li>Roblox: <a class="contactlink" href="https://www.roblox.com/users/4384303115/profile" target="_blank">jazhdo</a></li> -->
             <li>Pixilart: <a class="contactlink" href="https://www.pixil.art/jazhdo/about" target="_blank">jazhdo</a></li>
         </ul>
-        <h2>Other</h2>
+        <h2>Chat Sites</h2>
         <p>
-            A chat site made by a friend:
-            <a href="https://bobbyreichert.pages.dev/chat/">Main url</a>, <a href="https://idiotsandinnovation.github.io/bobbyreichert-chat/chat/">Alternate url</a>,
-            <a href="/chat/bobbyreichart.html" download="Bobby_Reicharts_Chat.html">Download</a>
+            A chat site made by a friend: 
+            <a href="https://bobbyreichert.pages.dev/chat/">Main url</a>, <a href="https://idiotsandinnovation.github.io/bobbyreichert-chat/chat/">Alternate url</a>.
         </p>
-        <p>My chat site: <a href="/chat/">link</a></p>
+        <p>My chat site: <a href="/chat.html">link</a></p>
     </div>
-    <script is:inline type="module" slot="script">
-        // Firebase stuff
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { collection, addDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    <script slot="script" type="module">
+// Firebase stuff
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { collection, addDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // Firebase references
-        // https://firebase.google.com/docs/reference/js/app.md
-        // https://firebase.google.com/docs/reference/js/firestore_.md
+// Firebase references
+// https://firebase.google.com/docs/reference/js/app.md
+// https://firebase.google.com/docs/reference/js/firestore_.md
 
-        // Firebase configuration
-        const firebaseConfig = { apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA", authDomain: "jazhdo-backend.firebaseapp.com", projectId: "jazhdo-backend", storageBucket: "jazhdo-backend.firebasestorage.app", messagingSenderId: "535780894340", appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1" };
+// Firebase configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA",
+    authDomain: "jazhdo-backend.firebaseapp.com",
+    projectId: "jazhdo-backend",
+    storageBucket: "jazhdo-backend.firebasestorage.app",
+    messagingSenderId: "535780894340",
+    appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1"
+};
 
-        // Variables
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+// Variables
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-        // Contact Form
-        const method = document.getElementById("contactMethod");
-        const message = document.getElementById("contactMessage");
-        document.getElementById("contactFormDiv").style.display = "";
-        method.value = localStorage.getItem("contactMethod") || "";
-        method.addEventListener("input", e => localStorage.setItem("contactMethod", e.target.value), console.log("Contact method changed."));
-        message.value = localStorage.getItem("contactMessage") || "";
-        message.addEventListener("input", e => localStorage.setItem("contactMessage", e.target.value), console.log("Contact message changed."));
-        let currentlyWorking = false;
-        document.getElementById("contactForm").addEventListener("submit", async e => {
-            e.preventDefault();
-            if (!currentlyWorking) {
-                currentlyWorking = true;
+// Contact Form
+const method = document.getElementById("contactMethod");
+const message = document.getElementById("contactMessage");
+document.getElementById("contactFormDiv").style.display = "";
+method.value = localStorage.getItem("contactMethod") || "";
+method.addEventListener("input", e => localStorage.setItem("contactMethod", e.target.value), console.log("Contact method changed."));
+message.value = localStorage.getItem("contactMessage") || "";
+message.addEventListener("input", e => localStorage.setItem("contactMessage", e.target.value), console.log("Contact message changed."));
+let currentlyWorking = false;
+document.getElementById("contactForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!currentlyWorking) {
+        currentlyWorking = true;
 
-                // Get trimmed values (Whitespace in front & back removed)
-                const email = method.value.trim();
-                const text = message.value.trim();
+        // Get trimmed values (Whitespace in front & back removed)
+        const email = method.value.trim();
+        const text = message.value.trim();
 
-                // Prevent blank submissions
-                if (!text) {
-                    window.showAlert("Please fill in the message field before submitting.");
-                    return;
-                }
-                if (!email) email = "Anonymous";
+        // Prevent blank submissions
+        if (!text) {
+            window.showAlert("Please fill in the message field before submitting.");
+            return;
+        }
+        if (!email) email = "Anonymous";
 
-                document.getElementById("contactForm").style.display = "none";
-                document.getElementById("contactFormStatus").style.display = "";
+        document.getElementById("contactForm").style.display = "none";
+        document.getElementById("contactFormStatus").style.display = "";
 
-                try {
-                    const record = await addDoc(collection(db, "messages"), { contactMethod: email, message: text, createdAt: new Date() });
-                    window.showAlert("Thank you! Your message was successfully sent. Here's your message ID for future inquiries: " + record.id);
+        try {
+            const record = await addDoc(collection(db, "messages"), { contactMethod: email, message: text, createdAt: new Date() });
+            window.showAlert("Thank you! Your message was successfully sent. Here's your message ID for future inquiries: " + record.id);
 
-                    // Reset saved form values and current form input
-                    localStorage.setItem("contactMethod", "");
-                    localStorage.setItem("contactMessage", "");
-                    document.getElementById("contactForm").reset();
-                } catch (error) {
-                    window.showAlert("There was an error sending the message: ", error, ". Please try again later or on a different device.");
-                }
-                document.getElementById("contactForm").style.display = "";
-                document.getElementById("contactFormStatus").style.display = "none";
-                currentlyWorking = false;
-            }
-        });
+            // Reset saved form values and current form input
+            localStorage.setItem("contactMethod", "");
+            localStorage.setItem("contactMessage", "");
+            document.getElementById("contactForm").reset();
+        } catch (error) {
+            window.showAlert("There was an error sending the message: ", error, ". Please try again later or on a different device.");
+        }
+        document.getElementById("contactForm").style.display = "";
+        document.getElementById("contactFormStatus").style.display = "none";
+        currentlyWorking = false;
+    }
+});
     </script>
 </MainLayout>

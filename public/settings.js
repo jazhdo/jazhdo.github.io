@@ -23,7 +23,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-let globalUser;
+let /** @type {import 'firebase/auth'.User} */ globalUser;
 const pages = {
     Profile: {
         login: true,
@@ -463,6 +463,13 @@ async function load(json) {
     content.append(title);
     types(content, json);
 }
+/**
+ * Returns a promise that waits until the condition function returns true and then runs the after function
+ * 
+ * @param {() => boolean} condition The condition to wait until returns true
+ * @param {() => void} after What to run afterwards
+ * @returns {Promise<void>} The above mentioned promise
+ */
 function waitUntil(condition, after = () => {}) {
     return new Promise(resolve => {
         const checkInterval = setInterval(() => {
@@ -591,9 +598,8 @@ function showLogin() {
         const text = [
             ["Login", "", "Login", "Sign up instead"],
             ["Sign Up", "Requirements: Valid email address, 6+ characters password", "Sign Up", "Login instead"],
-        ][(title, rules, submit, other)].forEach((e, i) => {
-            e.textContent = text[Number(loginOption)][i];
-        });
+        ];
+        [title, rules, submit, other].forEach((e, i) => e.textContent = text[Number(loginOption)][i]);
         loginOption = !loginOption;
     });
     window.addEventListener("resize", resize);
@@ -602,9 +608,7 @@ function showLogin() {
     background.append(title, rules, form, other);
     document.getElementById("main").append(side, background);
     waitUntil(
-        () => {
-            return Boolean(globalUser);
-        },
+        () => Boolean(globalUser),
         () => {
             background.remove();
             window.removeEventListener("resize", resize);
