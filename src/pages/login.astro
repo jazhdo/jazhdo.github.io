@@ -1,0 +1,210 @@
+---
+import MainLayout from "../MainLayout.astro";
+---
+
+<MainLayout title="Login">
+    <Fragment>
+        <section>
+            <form>
+                <h1>Login</h1>
+                <label>
+                    Email
+                    <input placeholder="example@example.com">
+                </label>
+                <div>
+                    <label>
+                        Password
+                        <input id="password" type="password" placeholder="••••••••••••">
+                    </label>
+                    <button type="button" onclick="const el = document.getElementById('password'); el.type = el.type === 'password' ? 'text' : 'password'; el.setAttribute('placeholder', el.type === 'password' ? '••••••••••••' : 'password1234');">Show</button>
+                </div>
+                <button type="submit">Login</button>
+                <button type="button">Sign up instead</button>
+            </form>
+        </section>
+        <style>
+section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+}
+form {
+    display: flex;
+    flex-direction: column;
+    background-color: hsl(0, 0%, 90%);
+    padding: 20px;
+    border-radius: 40px;
+}
+form h1 {
+    margin: 6px;
+    font-size: 40px;
+}
+form label {
+    display: flex;
+    flex-direction: column;
+    margin: 0px;
+    flex: 1;
+    font-size: 16px;
+}
+form input {
+    margin: 4px 12px;
+}
+form div {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+}
+form div button {
+    width: 60px;
+    margin: 4px;
+}
+form button {
+    width: 300px;
+    height: 30px;
+    font-size: 16px;
+    margin: 8px 4px;
+}
+        </style>
+    </Fragment>
+    <script type="module" slot="script">
+
+
+function showLogin() {
+    if (globalUser) return;
+    const menu = document.getElementById("menu");
+    const side = document.createElement("div");
+    const background = document.createElement("div");
+    const title = document.createElement("h1");
+    const rules = document.createElement("p");
+    const form = document.createElement("form");
+    const email = document.createElement("label");
+    const emailInput = document.createElement("input");
+    const password = document.createElement("label");
+    const passwordInput = document.createElement("input");
+    const show = document.createElement("a");
+    const submit = document.createElement("button");
+    const other = document.createElement("button");
+    let header = document.getElementsByTagName("header")[0].getBoundingClientRect().height;
+    let footer = document.getElementsByTagName("footer")[0].getBoundingClientRect().height;
+    let menuWidth = menu.getBoundingClientRect().width;
+    let loginOption = true;
+
+    side.id = "login-sidebar";
+    side.style.height = "calc(100vh - " + (header + footer) + "px)";
+    side.style.width = menuWidth + "px";
+    background.id = "login";
+    if (!getLightmode()) background.className = "darkmode";
+    background.style.height = side.style.height;
+    background.style.width = "calc(100vw - " + menuWidth + "px)";
+    background.style.left = menuWidth + "px";
+    title.textContent = "Login";
+    email.textContent = "Email";
+    emailInput.type = "email";
+    emailInput.placeholder = "ex. user@example.com";
+    emailInput.setAttribute("required", "");
+    password.textContent = "Password";
+    passwordInput.type = "password";
+    passwordInput.placeholder = "ex. password1234";
+    passwordInput.setAttribute("required", "");
+    show.textContent = "show";
+    show.id = "show-password";
+    submit.type = "submit";
+    submit.textContent = "Login";
+    other.textContent = "Sign up instead";
+    other.id = "login-other";
+
+    function resize() {
+        let header = document.getElementsByTagName("header")[0].getBoundingClientRect().height;
+        let footer = document.getElementsByTagName("footer")[0].getBoundingClientRect().height;
+        let menuWidth = menu.getBoundingClientRect().width;
+        background.style.height = "calc(100vh - " + (header + footer) + "px)";
+        background.style.width = "calc(100vw - " + menuWidth + "px)";
+        background.style.left = menuWidth + "px";
+    }
+
+    side.addEventListener("click", e => {
+        const toClick = document.elementFromPoint(e.clientX, e.clientY);
+        if (toClick) {
+            background.remove();
+            window.removeEventListener("resize", resize);
+            toClick.click();
+            side.remove();
+        }
+    });
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+
+        // Get entered user credentials
+        const userEmail = emailInput.value.trim();
+        const userPass = passwordInput.value.trim();
+
+        if (loginOption) {
+            console.log("Logging in...");
+            let error = false;
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, userEmail, userPass);
+                window.showAlert(`You have successfully logged in with email address ${userCredential.user.email}.`);
+            } catch (e) {
+                const errorCodes = { "auth/invalid-email": "That is a invalid email. Please enter a valid one.", "auth/wrong-password": "You have entered the wrong password. Please try again.", "auth/user-not-found": "You have not yet signed up. Please do so by clicking the 'Sign up' button below.", "auth/user-disabled": "A admin of this site has disabled your account. Please go to the contact page and submit a message to learn more or appeal.", "auth/too-many-requests": "Unusual activity has been detected from this source. Please wait a while and then try again.", "auth/unauthorized-domain": "You cannot sign in with a email address ending in that domain. Please try another. (I do not make the rules, firebase does)", "auth/invalid-credential": "The credentials that you have entered are invalid." };
+                window.showAlert(errorCodes[e.code] || `Your login has failed because of error: ${e}. Please report this error with code ${e.code} to the developers.`);
+                error = true;
+            }
+            if (!error) (background.remove(), window.removeEventListener("click", resize), side.remove());
+        } else {
+            let loginError = false;
+            try {
+                await createUserWithEmailAndPassword(auth, userEmail, userPass);
+            } catch (error) {
+                loginError = true;
+                const signUpErrors = { "auth/weak-password": "Your password must be at least 6 characters long.", "auth/email-already-in-use": "This email is already linked to a account. Please try another email.", "auth/too-many-requests": "Unusual activity has been detected from this source. Please wait a while and then try again." };
+                window.showAlert(signUpErrors[error.code] || `Account creation error: ${error}. Please report this error with code ${error.code} to the developers.`);
+            }
+            if (!loginError) {
+                let error = false;
+                try {
+                    const userCredential = await signInWithEmailAndPassword(auth, userEmail, userPass);
+                    const user = userCredential.user;
+                    window.showAlert(`You have successfully logged in with your email address: ${user.email}.`);
+                } catch (e) {
+                    window.showAlert(`Automatic sign in after sign up error: ${e}. Please report this error with code ${e.code} to the developers`);
+                    error = true;
+                }
+                if (!error) (background.remove(), window.removeEventListener("click", resize), side.remove());
+            }
+        }
+    });
+    show.addEventListener("click", () => {
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            show.textContent = "hide";
+        } else if (passwordInput.type === "text") {
+            passwordInput.type = "password";
+            show.textContent = "show";
+        }
+    });
+    other.addEventListener("click", () => {
+        const text = [
+            ["Login", "", "Login", "Sign up instead"],
+            ["Sign Up", "Requirements: Valid email address, 6+ characters password", "Sign Up", "Login instead"],
+        ];
+        [title, rules, submit, other].forEach((e, i) => e.textContent = text[Number(loginOption)][i]);
+        loginOption = !loginOption;
+    });
+    window.addEventListener("resize", resize);
+
+    form.append(email, emailInput, password, passwordInput, show, submit);
+    background.append(title, rules, form, other);
+    document.getElementById("main").append(side, background);
+    waitUntil(
+        () => Boolean(globalUser),
+        () => {
+            background.remove();
+            window.removeEventListener("resize", resize);
+            side.remove();
+        }
+    );
+}
+    </script>
+</MainLayout>

@@ -1,7 +1,7 @@
 // Firebase stuff
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, getDocs, query, doc, getDoc, setDoc, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, getDocs, query, doc, getDoc, setDoc, where } from "firebase/firestore";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "firebase/auth";
 import pako from "https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.esm.mjs";
 
 // Firebase references
@@ -23,7 +23,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-let /** @type {import 'firebase/auth'.User} */ globalUser;
+let /** @type {import "firebase/auth".User | undefined} */ globalUser = undefined;
 const pages = {
     Profile: {
         login: true,
@@ -31,35 +31,26 @@ const pages = {
         "User ID": {
             type: "value",
             copy: true,
-            value: () => {
-                return globalUser.uid;
-            },
+            value: () => globalUser.uid,
         },
         Email: {
             type: "value",
             copy: false,
-            value: () => {
-                return globalUser.email;
-            },
+            value: () => globalUser.email,
         },
         "": {
             type: "form",
             value: {
                 Username: {
                     type: "input",
-                    value: async () => {
-                        const usersSnap = await getDoc(doc(db, "users", globalUser.uid));
-                        return usersSnap.data().username || globalUser.uid;
-                    },
+                    value: async () => (await getDoc(doc(db, "users", globalUser.uid))).data().username || globalUser.uid,
                     set: async value => {
-                        const q = query(collection(db, "users"), where("username", "==", value));
-                        const querySnapshot = await getDocs(q);
+                        const querySnapshot = await getDocs(query(collection(db, "users"), where("username", "==", value)));
                         const userRef = doc(db, "users", globalUser.uid);
-                        const usersSnap = await getDoc(userRef);
 
                         if (!querySnapshot.empty && querySnapshot.docs[0].id !== globalUser.uid) {
                             alert("Username is already taken! Please choose another.");
-                            document.getElementById("username").value = usersSnap.data().username;
+                            document.getElementById("username").value = (await getDoc(userRef)).data().username;
                             return;
                         }
                         if (value.length == 28) {
@@ -71,13 +62,8 @@ const pages = {
                 },
                 "Display Name": {
                     type: "input",
-                    value: async () => {
-                        const usersSnap = await getDoc(doc(db, "users", globalUser.uid));
-                        return usersSnap.data().displayName || globalUser.uid;
-                    },
-                    set: async value => {
-                        await setDoc(doc(db, "users", globalUser.uid), { displayName: value }, { merge: true });
-                    },
+                    value: async () => (await getDoc(doc(db, "users", globalUser.uid))).data().displayName || globalUser.uid,
+                    set: async value => await setDoc(doc(db, "users", globalUser.uid), { displayName: value }, { merge: true }),
                 },
                 Save: { type: "submit" },
             },
@@ -109,12 +95,8 @@ const pages = {
         },
         "Border Color": {
             type: "select",
-            values: () => {
-                return ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"];
-            },
-            value: () => {
-                return JSON.parse(atob(localStorage.getItem("pfp"))).border;
-            },
+            values: () => ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"],
+            value: () => JSON.parse(atob(localStorage.getItem("pfp"))).border,
             set: async value => {
                 const old = JSON.parse(atob(localStorage.getItem("pfp")));
                 old.border = ["red", "orange", "yellow", "blue", "green", "purple", "brown", "black", "gray", "white"][value];
@@ -125,9 +107,7 @@ const pages = {
         },
         Letter: {
             type: "input",
-            value: () => {
-                return JSON.parse(atob(localStorage.getItem("pfp"))).letter;
-            },
+            value: () => JSON.parse(atob(localStorage.getItem("pfp"))).letter,
             set: async value => {
                 const old = JSON.parse(atob(localStorage.getItem("pfp")));
                 old.letter = value.split("", 2).join("");
@@ -162,9 +142,7 @@ const pages = {
         title: "General",
         Theme: {
             type: "select",
-            values: () => {
-                return ["Auto", "Light", "Dark"];
-            },
+            values: () => ["Auto", "Light", "Dark"],
             value: () => {
                 return {
                     "auto": "Auto",
@@ -181,9 +159,7 @@ const pages = {
         Games: { type: "heading" },
         "Exit Button Location": {
             type: "select",
-            values: () => {
-                return ["Top Left", "Top Right", "Bottom Left", "Bottom Right", "Backtick(`) Button", "Escape(esc) Button"];
-            },
+            values: () => ["Top Left", "Top Right", "Bottom Left", "Bottom Right", "Backtick(`) Button", "Escape(esc) Button"],
             value: () => {
                 return {
                     "top-left": "Top Left",
@@ -202,9 +178,7 @@ const pages = {
         },
         "Game Sort": {
             type: "select",
-            values: () => {
-                return ["Newest", "Oldest", "Alphabetical", "Reverse Alphabetical"];
-            },
+            values: () => ["Newest", "Oldest", "Alphabetical", "Reverse Alphabetical"],
             value: () => {
                 return {
                     "newest": "Newest",
@@ -221,12 +195,8 @@ const pages = {
         },
         Holidays: {
             type: "select",
-            values: () => {
-                return ["Default", "1", "2", "3", 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
-            },
-            value: () => {
-                return localStorage.getItem("holidays") || "Default";
-            },
+            values: () => ["Default", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
+            value: () => localStorage.getItem("holidays") || "Default",
             set: value => {
                 localStorage.setItem("holidays", value);
             },
@@ -249,8 +219,7 @@ const pages = {
                         .ungzip(
                             Uint8Array.from(atob(localStorage.getItem("_eaglercraftX.g")), c => c.charCodeAt(0)),
                             { to: "string" }
-                        )
-                        .match(/gamma:[^\n]+/)[0] == "gamma:100.0"
+                        ).match(/gamma:[^\n]+/)[0] == "gamma:100.0"
                 );
             },
             set: value => {
@@ -259,16 +228,11 @@ const pages = {
                     btoa(
                         Array.from(
                             pako.gzip(
-                                pako
-                                    .ungzip(
-                                        Uint8Array.from(atob(localStorage.getItem("_eaglercraftX.g")), c => c.charCodeAt(0)),
-                                        { to: "string" }
-                                    )
-                                    .replace(/gamma:[^\n]+/, value ? "gamma:100.0" : "gamma:0.0")
+                                pako.ungzip(
+                                    Uint8Array.from(atob(localStorage.getItem("_eaglercraftX.g")), c => c.charCodeAt(0)), { to: "string" }
+                                ).replace(/gamma:[^\n]+/, value ? "gamma:100.0" : "gamma:0.0")
                             )
-                        )
-                            .map(b => String.fromCharCode(b))
-                            .join("")
+                        ).map(b => String.fromCharCode(b)).join("")
                     )
                 );
             },
@@ -294,9 +258,7 @@ const pages = {
         title: "Developer Settings & Tools",
         Eruda: {
             type: "toggle",
-            value: () => {
-                return Boolean(Number(localStorage.getItem("eruda")));
-            },
+            value: () => Boolean(Number(localStorage.getItem("eruda"))),
             set: value => {
                 localStorage.setItem("eruda", Number(value));
             },
@@ -307,8 +269,8 @@ const pages = {
 // Check and update mode
 function updateMode() {
     const mode = getLightmode();
-    document.querySelectorAll("*").forEach(e => (mode ? e.classList.remove("darkmode") : e.classList.add("darkmode")));
-    console.log("[Lightmode]: Color theme updated to " + (mode ? "light" : "dark") + ".");
+    document.querySelectorAll("*").forEach(e => mode ? e.classList.remove("darkmode") : e.classList.add("darkmode"));
+    info("Color theme updated to " + (mode ? "light" : "dark") + ".", "Lightmode");
 }
 // Return whether or not lightmode should be used
 function getLightmode() {

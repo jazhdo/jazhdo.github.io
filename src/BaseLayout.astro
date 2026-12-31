@@ -88,7 +88,7 @@ function updateProfilePic() {
         "border": "clamp(1px, 0.2vw, 2px)" + data.border + " solid",
         "color": data.color,
         "backgroundColor": data.background
-    }).forEach((property, value) => pfp.style[property] = value);
+    }).forEach(([property, value]) => pfp.style[property] = value);
     pfp.append(letter);
     loginLink.append(pfp);
     document.getElementById("toptitle").after(loginLink);
@@ -98,7 +98,7 @@ window.updatePfp = updateProfilePic;
 onAuthStateChanged(auth, async user => {
     if (user) {
         const data = (await getDoc(doc(db, "users", user.uid))).data();
-        if (!data?.pfp) {
+        if (!data.pfp) {
             info("Setting values to default.", "Profile");
             const fallback = {
                 pfp: {
