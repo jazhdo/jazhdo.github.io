@@ -1,5 +1,7 @@
 ---
 import RootLayout from './RootLayout.astro';
+import "./styles/main.css";
+import "./styles/darkmode.css"
 
 interface Props {
     title: string,
@@ -12,22 +14,21 @@ const { title, icon, description } = Astro.props;
 
 <RootLayout title={title} description={description || "This is Jazhdo's personal website. Services: Chat and Blog."}>
     <Fragment slot="style">
-        <link rel="stylesheet" href="/style.css" />
-        <link rel="stylesheet" href="/darkmode.css" />
         <link rel="icon" href={`/${icon || "icon"}.png`} />
     </Fragment>
     <Fragment>
         <header>
             <div id="header-top">
                 <a href="/" draggable="false" id="toptitle">jazhdo</a>
-                <div id="pancake">
+                <!-- TODO: Convert the following into the mobile menu -->
+                <!-- <div id="pancake">
                     <hr>
                     <hr>
                     <hr>
                 </div>
                 <div id="pancake-menu">
 
-                </div>
+                </div> -->
             </div>
             <nav>
                 <slot name="nav"/>
@@ -42,6 +43,79 @@ const { title, icon, description } = Astro.props;
             <script is:inline src="/script.js"></script>
             <!-- Extra scripts -->
             <slot name="script" />
+            <script type="module">
+// v0.2.5
+
+// Firebase stuff
+import { initializeApp } from "firebase/app";
+import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+
+// Firebase references
+// https://firebase.google.com/docs/reference/js/app.md
+// https://firebase.google.com/docs/reference/js/firestore_.md
+// https://firebase.google.com/docs/reference/js/auth.md
+
+// Firebase configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyAHm5_zvReOaA6RpttJ1KlIhoONis99MKA",
+    authDomain: "jazhdo-backend.firebaseapp.com",
+    projectId: "jazhdo-backend",
+    storageBucket: "jazhdo-backend.firebasestorage.app",
+    messagingSenderId: "535780894340",
+    appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1"
+};
+
+// Variables
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+function updateProfilePic() {
+    document.getElementById("login-link")?.remove();
+    const loginLink = document.createElement("a");
+    const pfp = document.createElement("div");
+    const letter = document.createElement("p");
+    const data = JSON.parse(atob(localStorage.getItem("pfp") || "eyJsZXR0ZXIiOiJHIiwiYm9yZGVyIjoiYmxhY2siLCJjb2xvciI6IndoaXRlIiwiYmFja2dyb3VuZCI6ImdyYXkifQ=="));
+    loginLink.onclick = () => {
+        if (window.parent) window.parent.location.href = "/settings/";
+        else window.location.href = "/settings/";
+    };
+    loginLink.id = "login-link";
+    pfp.id = "pfp";
+    letter.textContent = data.letter;
+    Object.entries({
+        "border": "clamp(1px, 0.2vw, 2px)" + data.border + " solid",
+        "color": data.color,
+        "backgroundColor": data.background
+    }).forEach((property, value) => pfp.style[property] = value);
+    pfp.append(letter);
+    loginLink.append(pfp);
+    document.getElementById("toptitle").after(loginLink);
+}
+window.updatePfp = updateProfilePic;
+
+onAuthStateChanged(auth, async user => {
+    if (user) {
+        const data = (await getDoc(doc(db, "users", user.uid))).data();
+        if (!data?.pfp) {
+            info("Setting values to default.", "Profile");
+            const fallback = {
+                pfp: {
+                    letter: data.displayName?.charAt(0).toUpperCase() || user.uid.charAt(0).toUpperCase(),
+                    border: "black",
+                    color: "white",
+                    background: "gray"
+                }
+            };
+            await setDoc(doc(db, "users", user.uid), fallback, { merge: true });
+            localStorage.setItem("pfp", btoa(JSON.stringify(fallback)));
+        } else localStorage.setItem("pfp", btoa(JSON.stringify(data.pfp)));
+        updateProfilePic();
+    }
+});
+updateProfilePic();
+            </script>
         </footer>
     </Fragment>
 </RootLayout>

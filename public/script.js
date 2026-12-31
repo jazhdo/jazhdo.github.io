@@ -34,9 +34,7 @@ function loadScript(url, callback = () => {}) {
     script.src = url;
 
     script.onload = callback;
-    script.onerror = (e) => {
-        err(e, "Dynamic Script");
-    };
+    script.onerror = e => err((e instanceof Event) ? e.type : e, "Dynamic Script", false);
     document.head.appendChild(script);
 }
 /**
@@ -91,10 +89,15 @@ async function networkTest() {
     // If client is not connected to any interfaces
     if (!navigator.onLine) return false;
 
-    let response = await fetch("https://jazhdo.pages.dev");
-    if (response.ok) return true;
-    response = await fetch("https://jazhdo.github.io");
-    if (response.ok) return true;
+    try {
+        let response = await fetch("https://jazhdo.pages.dev");
+        if (response.ok) return true;
+        response = await fetch("https://jazhdo.github.io");
+        if (response.ok) return true;
+    } catch (error) {
+        err("Error: " + error, "Network Test", false);
+    }
+
     return false;
 }
 // Check if there are updates
