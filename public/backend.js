@@ -33,8 +33,8 @@ function updateProfilePic() {
     let data;
     if (localStorage.getItem("pfp")) data = JSON.parse(atob(localStorage.getItem("pfp")));
     loginLink.addEventListener('click', () => {
-        if (window.parent) window.parent.location.href = window.parent.location.protocol + "//" + window.parent.location.host + "/settings.html";
-        else window.location.href = window.location.protocol + "//" + window.location.host + "/settings.html";
+        if (window.parent) window.parent.location.href = "/settings/";
+        else window.location.href = "/settings/";
     });
     loginLink.id = "login-link";
     div.id = "pfp";

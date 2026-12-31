@@ -275,8 +275,11 @@ async function updateChat(user) {
             replyBox.className += document.getElementById("darktest").classList.contains('darkmode')? ' darkmode':'';
             replyUser.textContent = e.replyToUser;
             const unsortedMessages = [...messagesArray].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-            try { replyText.textContent = unsortedMessages[e.replyToText].text; }
-            catch { replyText.textContent = e.replyToText; };
+            try {
+                replyText.textContent = unsortedMessages[e.replyToText].text;
+            } catch {
+                replyText.textContent = e.replyToText;
+            };
             replyBox.append(replyUser, replyText);
             box.append(replyBox);
         };
@@ -421,7 +424,7 @@ async function removeUser(userUID, removeChatId) {
     }, { merge: true });
     const metaSnap = await getDoc(metaRef);
     if (metaSnap.data().participants.length === 0) {
-        for (let i = metaSnap.data().currentBucket; i >= 0; i--) { await deleteDoc(doc(db, 'chats', `${removeChatId}_${i}`)); }
+        for (let i = metaSnap.data().currentBucket; i >= 0; i--) await deleteDoc(doc(db, 'chats', `${removeChatId}_${i}`)); 
         await deleteDoc(metaRef);
     }
 }
@@ -464,7 +467,7 @@ onAuthStateChanged(auth, async (user) => {
     // Detect if user is logged in or not. If not, this leads them to the login page to be redirected back here.
     if (!user) {
         alert("Please login to access the chat service. This is implemented for safety reasons.")
-        window.location.href = '/settings.html';
+        window.location.href = "/settings/";
     };
     // Below should be code to run after firebase firestore load
     const q = query(messageCollection, where('participants', 'array-contains', user.uid), orderBy('updatedAt', 'desc'));
@@ -525,7 +528,7 @@ onAuthStateChanged(auth, async (user) => {
             x.textContent = 'X';
             topBox.id = 'settingsTopBox'
             profile.textContent = 'Profile Settings: ';
-            profileLink.href = '/login.html';
+            profileLink.href = "/login/";
             profileLink.textContent = 'link';
             profile.style.margin = '0px';
             form.id = 'settingsForm';
@@ -597,7 +600,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     // Type input height control
     {
-    const tx = document.getElementById('typeInput');
+    const tx = document.getElementById("typeInput");
 
     // Set textarea size after page load
     tx.style.height = "auto";
@@ -668,7 +671,9 @@ function handleMove(clientX) {
 }
 
 // Mouse Move Handler
-function onMouseMove(e) {handleMove(e.clientX);}
+function onMouseMove(e) {
+    handleMove(e.clientX);
+}
 
 // Touch Move Handler
 function onTouchMove(e) {
@@ -707,7 +712,7 @@ resizer.addEventListener('touchstart', (e) => {
     document.addEventListener('touchend', stopResizing);
 });
 }
-// Chats Bar open/close
+// Chats Bar open/close (I think this is AI generated)
 {
 const mainContainer = document.body;
 const menuBtn = document.getElementById('menuIconButton');

@@ -206,7 +206,7 @@ function addCookiesBar() {
 
     heading.innerText = "This website uses data storage tools.";
     privacyLink.innerText = "privacy policy";
-    privacyLink.href = "/privacy.html";
+    privacyLink.href = "/privacy/";
     acceptButton.innerText = "Accept";
     declineButton.innerText = "Decline";
 
@@ -250,25 +250,26 @@ function lightmode() {
 }
 lightmodeButton.onclick = lightmode;
 if (!getLightmode()) lightmodeButton.classList.add("darkmode");
-document.querySelectorAll('a[href="/terms.html"]')[0].after(lightmodeButton);
+document.querySelector('a[href="/terms/"]').after(lightmodeButton);
 // Listen for changes
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (localStorage.getItem("lightmode") === "auto") updateMode();
 });
 
 // Cookies Banner
-const privacyData = getJSON("/privacy.json");
-if (privacyData.ok) {
-    const cookiesUpdated = new Date(privacyData.data.newest);
-    let cookies;
-    if (!localStorage.getItem("cookies")) addCookiesBar();
-    else {
-        cookies = JSON.parse(localStorage.getItem("cookies"));
-        if (cookies.time < cookiesUpdated.getTime()) addCookiesBar();
-        if (cookies.value === true) loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
-    }
-    info("Status: " + cookies?.value, "Cookies");
-} else info(privacyData.data, "Cookies Error");
+getJSON("/privacy.json").then(result => {
+    if (result.ok) {
+        const cookiesUpdated = new Date(result.data.newest);
+        let cookies;
+        if (!localStorage.getItem("cookies")) addCookiesBar();
+        else {
+            cookies = JSON.parse(localStorage.getItem("cookies"));
+            if (cookies.time < cookiesUpdated.getTime()) addCookiesBar();
+            if (cookies.value === true) loadScript("https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js", afterCookies);
+        }
+        info("Status: " + cookies?.value, "Cookies");
+    } else err("Privacy data: " + result.data, "Cookies", false);
+});
 // Eruda for mobile debugging
 if (localStorage.getItem("eruda") == "1") loadScript("https://cdn.jsdelivr.net/npm/eruda", () => eruda.init());
 // Check version

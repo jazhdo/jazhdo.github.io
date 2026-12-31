@@ -1,0 +1,34 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+    year: string, 
+    quarter: string
+}
+
+const { year, quarter } = Astro.props;
+const months = {
+    "1": ["January", "February", "March"],
+    "4": ["October", "November", "December"]
+}[quarter] as string[];
+---
+
+<BaseLayout title={"Blog " + year} description="Jazhdo's Blog Site" icon="blog">
+    <Fragment slot="nav">
+        <a href="/" draggable="false" class="navbutton">Home</a>
+        <a href="/blog/" draggable="false" class="navbutton">Blogs</a>
+    </Fragment>
+    <Fragment>
+        <div class="blogheader">
+            <a href={`/blog/${year}/${quarter}/#${months[0].toLowerCase()}`} draggable="false" class="blogfind">{months[0]}</a>
+            <a href={`/blog/${year}/${quarter}/#${months[1].toLowerCase()}`} draggable="false" class="blogfind">{months[1]}</a>
+            <a href={`/blog/${year}/${quarter}/#${months[2].toLowerCase()}`} draggable="false" class="blogfind">{months[2]}</a>
+        </div>
+        <div id="main">
+            <slot />
+        </div>
+    </Fragment>
+    <Fragment slot="script">
+        <script type="module" src="/backend.js"></script>
+    </Fragment>
+</BaseLayout>

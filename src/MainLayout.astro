@@ -1,22 +1,27 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import MainNav from "./parts/MainNav.astro";
 
 interface Props {
-    title: string
+    title: string,
+    icon?: string,
 }
 
-const { title } = Astro.props;
+const { title, icon } = Astro.props;
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} icon={icon}>
+    <MainNav slot="nav"></MainNav>
     <slot />
-    <Fragment slot="nav">
-        <a href="/" draggable="false" class="navbutton">Home</a>
-        <a href="/blog/" draggable="false" class="navbutton">Blog</a>
-        <a href="/contact.html" draggable="false" class="navbutton">Contact</a>
-        <a href="/about.html" draggable="false" class="navbutton">About</a>
-    </Fragment>
     <Fragment slot="script">
+        <!-- <script is:inline type="importmap">
+            {
+                "imports": {
+                    "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"
+                    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"
+                }
+            }
+        </script> -->
         <script is:inline type="module" src="/backend.js"></script>
         <slot name="script" />
     </Fragment>

@@ -5,8 +5,8 @@ import MainLayout from "../MainLayout.astro";
 <MainLayout title="Admin">
     <div id="main">
         <h1 id="adminTitle" style="display: none">Admin Page</h1>
-        <a id="goBack" href="/settings.html" style="display: none">Back</a>
-        <p><a href="/test.html">Test page</a></p>
+        <a id="goBack" href="/settings/" style="display: none">Back</a>
+        <p><a href="/test/">Test page</a></p>
         <p id="message-bottom"></p>
     </div>
     <script type="module" slot="script">
@@ -32,7 +32,7 @@ import MainLayout from "../MainLayout.astro";
 
         let showMessages = false;
         function redirectToHome() {
-            window.location.href = "./settings.html";
+            window.location.href = "/settings/";
         }
 
         onAuthStateChanged(auth, async user => {

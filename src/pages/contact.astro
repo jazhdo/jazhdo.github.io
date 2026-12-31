@@ -33,12 +33,14 @@ import MainLayout from "../MainLayout.astro";
             A chat site made by a friend: 
             <a href="https://bobbyreichert.pages.dev/chat/">Main url</a>, <a href="https://idiotsandinnovation.github.io/bobbyreichert-chat/chat/">Alternate url</a>.
         </p>
-        <p>My chat site: <a href="/chat.html">link</a></p>
+        <p>My chat site: <a href="/chat/">link</a></p>
     </div>
     <script slot="script" type="module">
 // Firebase stuff
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { collection, addDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+// Old: https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js
+import { initializeApp } from "firebase/app";
+// Old: https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js
+import { collection, addDoc, getFirestore } from "firebase/firestore";
 
 // Firebase references
 // https://firebase.google.com/docs/reference/js/app.md
@@ -54,18 +56,26 @@ const firebaseConfig = {
     appId: "1:535780894340:web:ca78bc82bbe1ff0a8204d1"
 };
 
-// Variables
+// Firebase & firestore
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // Contact Form
-const method = document.getElementById("contactMethod");
-const message = document.getElementById("contactMessage");
+const /** @type {HTMLInputElement} */ method = document.getElementById("contactMethod"),
+/** @type {HTMLTextAreaElement} */ message = document.getElementById("contactMessage"),
+/** @type {HTMLFormElement} */ formElement = document.getElementById("contactForm"),
+/** @type {HTMLParagraphElement} */ statusElement = document.getElementById("contactFormStatus");
 document.getElementById("contactFormDiv").style.display = "";
 method.value = localStorage.getItem("contactMethod") || "";
-method.addEventListener("input", e => localStorage.setItem("contactMethod", e.target.value), console.log("Contact method changed."));
+method.addEventListener("input", e => {
+    localStorage.setItem("contactMethod", e.target.value);
+    console.log("Contact method changed.");
+});
 message.value = localStorage.getItem("contactMessage") || "";
-message.addEventListener("input", e => localStorage.setItem("contactMessage", e.target.value), console.log("Contact message changed."));
+message.addEventListener("input", e => {
+    localStorage.setItem("contactMessage", e.target.value);
+    console.log("Contact message changed.");
+});
 let currentlyWorking = false;
 document.getElementById("contactForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -83,22 +93,26 @@ document.getElementById("contactForm").addEventListener("submit", async e => {
         }
         if (!email) email = "Anonymous";
 
-        document.getElementById("contactForm").style.display = "none";
-        document.getElementById("contactFormStatus").style.display = "";
+        formElement.style.display = "none";
+        statusElement.style.display = "";
 
         try {
-            const record = await addDoc(collection(db, "messages"), { contactMethod: email, message: text, createdAt: new Date() });
+            const record = await addDoc(collection(db, "messages"), {
+                contactMethod: email,
+                message: text,
+                createdAt: new Date()
+            });
             window.showAlert("Thank you! Your message was successfully sent. Here's your message ID for future inquiries: " + record.id);
 
             // Reset saved form values and current form input
             localStorage.setItem("contactMethod", "");
             localStorage.setItem("contactMessage", "");
-            document.getElementById("contactForm").reset();
+            formElement.reset();
         } catch (error) {
-            window.showAlert("There was an error sending the message: ", error, ". Please try again later or on a different device.");
+            window.showAlert("There was an error sending the message: " + error + ". Please try again later or on a different device.");
         }
-        document.getElementById("contactForm").style.display = "";
-        document.getElementById("contactFormStatus").style.display = "none";
+        formElement.style.display = "";
+        statusElement.style.display = "none";
         currentlyWorking = false;
     }
 });

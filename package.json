@@ -12,7 +12,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@firebase/auth-types": "^0.13.2"

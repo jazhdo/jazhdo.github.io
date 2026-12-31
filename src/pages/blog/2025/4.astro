@@ -1,34 +1,9 @@
-<!DOCTYPE HTML>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Blog 2025 - jazhdo</title>
-    <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="/darkmode.css">
-    <link rel="icon" href="/blog/icon.png">
-</head>
-<body>
-    <header>
-        <div id="header-top">
-            <a href="/" draggable="false" id="toptitle">jazhdo</a>
-        </div>
-        <nav>
-            <a href="/" draggable="false" class="navbutton">Home</a>
-            <a href="/blog/" draggable="false" class="navbutton">Blogs</a>
-        </nav>
-    </header>
-    <div class="blogheader">
-        <a href="/blog/2025/4/index.html#october" draggable="false" class="blogfind">October</a>
-        <a href="/blog/2025/4/index.html#november" draggable="false" class="blogfind">November</a>
-        <a href="/blog/2025/4/index.html#december" draggable="false" class="blogfind">December</a>
-    </div>
-    <div id="main">
-        <!-- <div class="posts">
-            <h1></h1>
-            <p></p>
-        </div> -->
+---
+import BlogLayout from "../../../BlogLayout.astro";
+---
+
+<BlogLayout year="2025" quarter="4">
+    <Fragment>
         <div class="posts">
             <h1>December 23, 2025</h1>
             <p>
@@ -75,7 +50,7 @@
             <p>
                 I can now view all messages sent to me through the contact form. 
                 The blog also now has post format sections which came from the contact form viewing page. 
-                As the <a target="_blank" href="/index.html">front page</a> says, Christmas is now in 11 days!!! I can't wait!
+                As the <a target="_blank" href="/">front page</a> says, Christmas is now in 11 days!!! I can't wait!
             </p>
         </div>
         <div class="posts">
@@ -166,7 +141,7 @@
                 Today I added a feature on my website to include a different view for dark mode so that it is easier to view in the dark. 
                 If your system is set to dark mode, the website should automatically switch to dark mode. 
                 I also added a javascript file thing so that I can add all the features I want with it easily. 
-                You can see what I'm currently working on by looking at the <a href="/about.html">about page</a>.
+                You can see what I'm currently working on by looking at the <a href="/about/">about page</a>.
                 Because of the new changes in styling the color and other things, I will need to do some more work to make sure everything looks the best I can make it look. 
                 If you haven't yet noticed, I update this website every time I make a blog post.
             </p>
@@ -199,7 +174,7 @@
                 I've researched the flac format and other lossless audio formats, and I've started to try to download some songs to listen on the playere. 
                 I also went onto pixilart to make the icons for both the blog and the main website. 
                 Some people I used to know in elementary school seem to still be making art on there. 
-                My elementary school classmates: If you are reading this, please send me a email at the email linked on the <a href="/contact.html">contact page</a>.
+                My elementary school classmates: If you are reading this, please send me a email at the email linked on the <a href="/contact/">contact page</a>.
                 I've made 2+ friends at my new school and I look forward to making more. 
                 Sorry if my posts are way too lengthy on mobile. 
                 I'll be attempting to make the code better for mobile viewing. 
@@ -237,17 +212,7 @@
                 <li>Vafor: <a href="https://ph4xus.github.io" target="_blank">Link</a></li>
                 <li>T-Crack: <a href="https://tcrack.vortron.net" target="_blank">Link</a></li>
                 <li>WebMC (Eaglercraft): <a href="https://webmc.xyz" target="_blank">Link</a></li>
-                <!-- <li>Cloudmoon: <a href="/cloudmoon.html" target="_blank">Link</a></li> -->
             </ul>
         </div>
-    </div>
-    <footer>
-        <h2 style="display: none;">Footer:</h2>
-        <p id="darktest" class="footer">v0.2.5 - jazhdo</p>
-        <a class="footer" href="/privacy.html">Privacy</a>
-        <a class="footer" href="/terms.html">Terms</a>
-        <script type="module" src="/backend.js"></script>
-        <script src="/script.js"></script>
-    </footer>
-</body>
-</html>
+    </Fragment>
+</BlogLayout>
