@@ -74,23 +74,18 @@ const auth = getAuth(app);
 function updateProfilePic() {
     document.getElementById("login-link")?.remove();
     const loginLink = document.createElement("a");
-    const pfp = document.createElement("div");
-    const letter = document.createElement("p");
     const data = JSON.parse(atob(localStorage.getItem("pfp") || "eyJsZXR0ZXIiOiJHIiwiYm9yZGVyIjoiYmxhY2siLCJjb2xvciI6IndoaXRlIiwiYmFja2dyb3VuZCI6ImdyYXkifQ=="));
     loginLink.onclick = () => {
         if (window.parent) window.parent.location.href = "/settings/";
         else window.location.href = "/settings/";
     };
     loginLink.id = "login-link";
-    pfp.id = "pfp";
-    letter.textContent = data.letter;
+    loginLink.textContent = data.letter;
     Object.entries({
-        "border": "clamp(1px, 0.2vw, 2px)" + data.border + " solid",
+        "border-color": data.border,
         "color": data.color,
         "backgroundColor": data.background
-    }).forEach(([property, value]) => pfp.style[property] = value);
-    pfp.append(letter);
-    loginLink.append(pfp);
+    }).forEach(([property, value]) => loginLink.style[property] = value);
     document.getElementById("toptitle").after(loginLink);
 }
 window.updatePfp = updateProfilePic;

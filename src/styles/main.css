@@ -8,16 +8,18 @@ body {
 /* Heading/Navigation */
 header {
     background-color: lightgreen;
-    padding: 3vw 2vw 1vw 2vw;
+    padding: 15px 10px 5px 10px;
     display: flex;
     flex-direction: column;
 }
-div#header-top {
+#header-top {
     display: flex;
+    justify-content: space-between;
+    align-items: start;
     width: 100%;
 }
 #toptitle {
-    padding: 0vw 0vw 0vw 3vw;
+    padding-left: 24px;
     margin: 0px;
     font-size: 4vw;
     font-weight: 400;
@@ -26,29 +28,34 @@ div#header-top {
     color: black;
     display: inline-flex;
 }
-a#login-link {
+#login-link {
     color: black;
-    font-size: 2.5vw;
-    margin: 0.5vw 2vw 0px 0px;
-    justify-content: right;
-    margin-left: auto;
-    display: flex;
-}
-a#login-link:hover {
-    cursor: pointer;
-}
-#pfp {
-    --cross-size: clamp(40px, 2vw, 100px);
-    border-radius: 1000vw;
-    width: var(--cross-size);
-    height: var(--cross-size);
+    margin: 5px 5px 0px 0px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5vw;
+    --cross-size: clamp(40px, 2vw, 100px);
+    border-radius: 1000px;
+    width: var(--cross-size);
+    height: var(--cross-size);
+    font-size: 20px;
+    border-width: clamp(1px, 0.2vw, 2px);
+    border-style: solid;
 }
-#pfp p {
-    font-size: clamp(16px, 1.5vw, 32px);
+#login-link:hover {
+    cursor: pointer;
+}
+nav {
+    padding: 0px;
+    padding-top: 5px;
+    margin: 0px;
+    border: 0px;
+    text-align: center;
+    display: block;
+    margin-left: auto;
+    font-size: 0px;
+    height: fit-content;
+    display: flex;
 }
 a.navbutton {
     border: 0px;
@@ -66,17 +73,6 @@ a.navbutton {
 a.navbutton:hover {
     background-color: #a4ffa4;
     cursor: pointer;
-}
-nav {
-    padding: 0px;
-    padding-top: 1vw;
-    margin: 0px;
-    border: 0px;
-    text-align: center;
-    display: block;
-    margin-left: auto;
-    font-size: 0px;
-    height: fit-content;
 }
 
 /* Default for buttons (during testing before actual styles) */
@@ -347,9 +343,6 @@ div.posts {
     button.counter {
         font-size: 8vw;
     }
-    a#login-link {
-        font-size: 8vw;
-    }
     #customAlert {
         top: 30vh;
         left: 10vw;
@@ -387,9 +380,6 @@ div.posts {
     .footer,
     button.footer {
         font-size: 4vw;
-    }
-    a#login-link {
-        font-size: 6vw;
     }
     #customAlert {
         top: 35vh;
@@ -430,9 +420,6 @@ div.posts {
         font-size: 3vw;
         padding: 1vw 12vw 1vw 2vw;
     }
-    a#login-link {
-        font-size: 5vw;
-    }
     #customAlert {
         top: 35vh;
         left: 20vw;
@@ -466,9 +453,6 @@ div.posts {
     }
     .cookiebutton {
         font-size: 1.5vw;
-    }
-    a#login-link {
-        font-size: 2.5vw;
     }
 }
 @media (min-width: 1701px) {
@@ -514,8 +498,5 @@ div.posts {
     button.counter {
         font-size: 1vw;
         padding: 0.5vw;
-    }
-    a#login-link {
-        font-size: 2vw;
     }
 }
