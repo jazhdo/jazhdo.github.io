@@ -1,13 +1,12 @@
 // v0.2.5
 
 // Firebase stuff
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { 
-    getFirestore, collection, addDoc, query, orderBy, doc, getDoc, getDocs, setDoc, arrayUnion, increment, arrayRemove, where, onSnapshot, deleteDoc, runTransaction 
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import {
-    getAuth, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+// Old: https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js
+import { initializeApp } from "firebase/app";
+// Old: https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js
+import { getFirestore, collection, addDoc, query, orderBy, doc, getDoc, getDocs, setDoc, arrayUnion, increment, arrayRemove, where, onSnapshot, deleteDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+// Old: https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 // Firebase references
 // https://firebase.google.com/docs/reference/js/app.md
@@ -62,17 +61,17 @@ async function sendMessage(messageData, user) {
     if (replyMessageStatus.status === false) {
         await setDoc(bucketRef, {
             messages: arrayUnion({
-            ...messageData,
-            timestamp: new Date().toISOString()
+                ...messageData,
+                timestamp: new Date().toISOString()
             })
         }, { merge: true }); // This is to add the bucket doc (doc_1, doc_2, doc_3, etc. for the same chat) in case it has not yet been created
     } else if (replyMessageStatus.status === true) {
         await setDoc(bucketRef, {
             messages: arrayUnion({
-            replyToUser: replyMessageStatus.user,
-            replyToText: replyMessageStatus.text,
-            ...messageData,
-            timestamp: new Date().toISOString()
+                replyToUser: replyMessageStatus.user,
+                replyToText: replyMessageStatus.text,
+                ...messageData,
+                timestamp: new Date().toISOString()
             })
         }, { merge: true });
         document.getElementById('replyBar').remove();
@@ -131,6 +130,7 @@ function openContextMenu(a, e, user, option, b, metaSnap, messagesArray) {
         const windowWidth = window.innerWidth;
         const windowHeight = window.innerHeight;
 
+        // I think this might be AI generated..
         // 2. Calculate Horizontal Position (Left/Right)
         let left = a.pageX;
         if (a.clientX + menuWidth > windowWidth) { left = a.pageX - menuWidth; }
@@ -428,13 +428,6 @@ async function removeUser(userUID, removeChatId) {
         await deleteDoc(metaRef);
     }
 }
-async function renameChat(name) {
-    const metaRef = doc(db, "chats", chatId);
-    await setDoc(metaRef, {
-        title: name,
-        updatedAt: new Date()
-    }, { merge: true });
-}
 async function editMessage(docId, indexToEdit, newText) {
     const docRef = doc(db, "chats", docId);
     const metaRef = doc(db, "chats", chatId);
@@ -453,7 +446,9 @@ async function editMessage(docId, indexToEdit, newText) {
             } else { alert("Index not found in array"); }
         });
         console.log(`Message #${indexToEdit + 1} has been edited to'${newText}'`);
-    } catch (e) { alert(`Editing the message has failed because of error: ${e}`); };
+    } catch (e) {
+        alert(`Editing the message has failed because of error: ${e}`);
+    }
     const metaSnap = await getDoc(metaRef);
     if (metaSnap.data().totalMessages === indexToEdit + 1) {
         console.log('Changing lastMessage...');
@@ -461,24 +456,24 @@ async function editMessage(docId, indexToEdit, newText) {
             lastMessage: newText,
             updatedAt: new Date().toISOString()
         }, { merge: true });
-    } else { await setDoc(metaRef, { updatedAt: new Date().toISOString() }, { merge: true });  };
+    } else await setDoc(metaRef, { updatedAt: new Date().toISOString() }, { merge: true });
 }
 onAuthStateChanged(auth, async (user) => {
     // Detect if user is logged in or not. If not, this leads them to the login page to be redirected back here.
     if (!user) {
         alert("Please login to access the chat service. This is implemented for safety reasons.")
-        window.location.href = "/settings/";
+        window.location.href = "/login/?redirect=chat";
     };
+
     // Below should be code to run after firebase firestore load
-    const q = query(messageCollection, where('participants', 'array-contains', user.uid), orderBy('updatedAt', 'desc'));
-    onSnapshot(q, async (snapshot) => {
+    onSnapshot(query(messageCollection, where('participants', 'array-contains', user.uid), orderBy('updatedAt', 'desc')), async (snapshot) => {
         console.log("Database changed.");
         if (chatId !== '') updateChat(user);
         getChatList(snapshot, user);
     });
     document.getElementById("chatCreate").addEventListener('click', () => { createChatMenu(user.uid) });
+
     // Settings Menu
-    {
     document.getElementById('settingsIconButton').addEventListener('click', async () => {
         if (chatId && popupActive === false) {
             popupActive = true;
@@ -489,6 +484,7 @@ onAuthStateChanged(auth, async (user) => {
             const profile = document.createElement('p');
             const profileLink = document.createElement('a');
             const form = document.createElement('form');
+            const formDown = document.createElement("div");
             const chatTitle = document.createElement('input');
             const participantsList = document.createElement('p');
             const save = document.createElement('button');
@@ -508,6 +504,7 @@ onAuthStateChanged(auth, async (user) => {
             addUserForm.id = 'addUserForm';
             addUserTitle.id = 'addUserTitle';
             addUserInput.id = 'addUserInput';
+            addUserInput.name = "user";
             addUserSubmit.id = 'addUserSubmit';
             addUserSubmit.type = 'submit';
             removeUserForm.id = 'removeUserForm';
@@ -519,7 +516,7 @@ onAuthStateChanged(auth, async (user) => {
             const title = list.data().title;
             let participants = list.data().participants;
 
-            [box, profile, x].forEach((e) => {e.className += document.getElementById('darktest').classList.contains('darkmode')?' darkmode':'';})
+            [box, profile, x].forEach(e => e.className += document.getElementById('darktest').classList.contains('darkmode') ? ' darkmode' : '');
 
             box.id = 'settingsBox';
             h2.textContent = 'Chat Settings';
@@ -528,12 +525,13 @@ onAuthStateChanged(auth, async (user) => {
             x.textContent = 'X';
             topBox.id = 'settingsTopBox'
             profile.textContent = 'Profile Settings: ';
-            profileLink.href = "/login/";
+            profileLink.href = "/settings/";
             profileLink.textContent = 'link';
             profile.style.margin = '0px';
             form.id = 'settingsForm';
             chatTitle.value = title;
             chatTitle.id = 'settingsInput';
+            chatTitle.name = "title"
             participantsList.append('Chat Members: ', document.createElement('br'));
 
             for (const uid of participants) {
@@ -541,11 +539,11 @@ onAuthStateChanged(auth, async (user) => {
                 const checkbox = document.createElement('input');
                 const label = document.createElement('label');
                 const br = document.createElement('br');
-                const text = docSnap.exists()?docSnap.data().username:uid;
+                const text = docSnap.exists() ? docSnap.data().username : uid;
                 checkbox.type = 'checkbox';
                 checkbox.name = 'removeUser';
                 checkbox.addEventListener('change', () => {
-                    document.getElementById('removeUserSubmit').style.display = Array.from(document.getElementById('removeUserForm').querySelectorAll('input')).some(checkbox => checkbox.checked)?'':'none';
+                    document.getElementById('removeUserSubmit').style.display = Array.from(document.getElementById('removeUserForm').querySelectorAll('input')).some(checkbox => checkbox.checked) ? '' : 'none';
                 });
                 label.append(checkbox, text, br);
                 participantsList.append(label);
@@ -556,62 +554,56 @@ onAuthStateChanged(auth, async (user) => {
 
             profile.append(profileLink);
             removeUserForm.append(participantsList);
-            form.append(chatTitle, save);
+            formDown.append(chatTitle, save);
+            form.append('Chat Title: ', formDown);
             addUserForm.append(addUserTitle, addUserInput, addUserSubmit);
             topBox.append(h2, x);
-            box.append(topBox, profile, 'Chat Title: ', form, removeUserForm, addUserForm);
+            box.append(topBox, profile, form, removeUserForm, addUserForm);
             document.getElementById('main').after(box);
 
-            document.getElementById('settingsCancel').addEventListener('click', () => {
+            function exit() {
                 document.getElementById('settingsBox').remove();
                 popupActive = false;
-            });
-            document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            }
+
+            x.onclick = () => exit();
+            form.onsubmit = async e => {
                 e.preventDefault();
 
-                const newTitle = document.getElementById('settingsInput').value.trim();
-
-                if (newTitle) renameChat(newTitle);
-                document.getElementById('settingsBox').remove();
-                popupActive = false;
-            });
-            document.getElementById('addUserForm').addEventListener('submit', (e) => {
+                // Don't set it if there's no change
+                const newTitle = (new FormData(form)).get("title").trim();
+                if (newTitle && newTitle !== title) {
+                    const metaRef = doc(db, "chats", chatId);
+                    await setDoc(metaRef, {
+                        title: newTitle,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                exit();
+            }
+            addUserForm.onsubmit = e => {
                 e.preventDefault();
 
-                if (document.getElementById('addUserInput').value.trim()) addUser(document.getElementById('addUserInput').value.trim());
-                document.getElementById('settingsBox').remove();
-                popupActive = false;
-            });
+                const input = (new FormData(addUserForm)).get("user").trim();
+                if (input) addUser(input);
+                exit();
+            };
             document.getElementById('removeUserForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
 
-                const checkedBoxes = document.querySelectorAll('input[name="removeUser"]:checked');
-                const removeList = Array.from(checkedBoxes).map(cb => cb.value);
+                const removeList = Array.from(document.querySelectorAll('input[name="removeUser"]:checked')).map(cb => cb.value);
                 const currentChatId = chatId;
 
                 removeList.forEach(async  (b) => await removeUser(b, currentChatId));
                 if (removeList.includes(user.uid)) chatId = '';
                 updateChat(user);
-                document.getElementById('settingsBox').remove();
-                popupActive = false;
+                exit();
             });
         };
     });
-    }
-    // Type input height control
-    {
+
+    // Typing input form
     const tx = document.getElementById("typeInput");
-
-    // Set textarea size after page load
-    tx.style.height = "auto";
-    tx.style.height = (tx.scrollTop + tx.scrollHeight) + "px";
-
-    tx.addEventListener("input", () => {
-        // Reset height to calculate correctly
-        this.style.height = "auto";
-        // Set height based on scroll height
-        this.style.height = (this.scrollTop + this.scrollHeight) + "px";
-    });
     tx.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && window.innerWidth >= 601) {
             e.preventDefault();
@@ -621,8 +613,6 @@ onAuthStateChanged(auth, async (user) => {
             };
             sendMessage(message, user);
             document.getElementById("typeInput").value = "";
-            this.style.height = "auto";
-            this.style.height = (this.scrollTop + this.scrollHeight) + "px";
         };
     });
     document.getElementById("typeForm").addEventListener('submit', (e) => {
@@ -633,16 +623,12 @@ onAuthStateChanged(auth, async (user) => {
         };
         sendMessage(message, user);
         document.getElementById("typeInput").value = "";
-        tx.style.height = "auto";
-        tx.style.height = (tx.scrollTop + tx.scrollHeight) + "px";
     });
-    }
+
     // Loading content (future loading screen)
-    {
     document.getElementById('main').style.display = '';
     document.getElementsByTagName('footer')[0].style.display = '';
     document.getElementById('loadingScreen')?.remove();
-    }
 });
 // Chat width : Chats list width changer
 {

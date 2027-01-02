@@ -182,7 +182,7 @@ form.onsubmit = async (/** @type {SubmitEvent} */ e) => {
                 "auth/email-already-in-use": "Email taken.",
                 "auth/too-many-requests": "Too many requests."
             };
-            showStatus(false, signUpErrors[error.code] ? "Error. " + signUpErrors[error.code] : "Unknown Error.");
+            showStatus(false, signUpErrors[error.code] ? signUpErrors[error.code] : "Unknown Error.");
             return;
         }
     }

@@ -24,49 +24,40 @@ header {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    height: 70px;
 }
 #toptitle {
     margin: 1vw 3vw;
-    font-size: 5vw;
+    font-size: 40px;
     text-decoration: none;
     color: black;
-    flex: 2;
     text-align: center;
-    white-space: nowrap;
-    line-height: 1;
-}
-#menuIconButton, #settingsIconButton {
-    flex: 1; /* This makes both buttons take up equal available space */
-    display: flex;
-    max-width: 50px; /* Limits the "slot" so they don't crush the title */
 }
 #menuIconButton {
-    /* Use vw but add a minimum pixel size for mobile usability */
-    width: 7vw; 
-    height: 7vw;
-    min-width: 40px; 
-    min-height: 40px;
-
-    margin: 0.5vw;
-    background-color: lightgreen;
-    border: none;
-    cursor: pointer;
     display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    border-radius: 50%; /* standard circle */
+    flex-direction: column;
+    gap: 9px;
+    padding: 5px;
+    border-radius: 9px;
+    border: 1px solid black;
+    background-color: hsl(0, 0%, 87%);
+    width: 48px;
+    height: 48px;
+    margin: 11px;
+}
+#menuIconButton:hover {
+    background-color: hsl(0, 0%, 82%);
+    cursor: pointer;
+}
+#menuIconButton hr {
+    width: 36px;
+    margin: 0px;
+    border: none;
+    height: 6px;
+    border-radius: 3px;
+    background-color: black;
 }
 
-#menuIcon {
-    width: 60%; 
-    height: 60%;
-    
-    background-image: url('/chat/hamburger.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    display: block;
-}
 #settingsIcon {
     width: 100%; 
     height: 100%;
@@ -92,6 +83,9 @@ header {
     justify-content: flex-end;
     align-items: center;
     border-radius: 50%;
+
+    flex: 1;
+    max-width: 50px;
 }
 #main {
     display: flex;
@@ -141,6 +135,7 @@ header {
     background-color: rgb(228, 228, 228);
     margin-bottom: 1vw;
     cursor: pointer;
+    word-break: break-word;
 }
 .chats:hover, #chatCreate:hover {
     background-color: rgb(220, 220, 220);
@@ -208,16 +203,16 @@ header {
 }
 .right {
     margin-left: auto;
-    background-color: rgb(228, 228, 255);
+    background-color: hsl(230, 100%, 85%);
     border-bottom-right-radius: 0px;
 }
 .left {
     margin-right: auto;
-    background-color: rgb(228, 228, 228);
+    background-color: hsl(0, 0%, 85%);
     border-bottom-left-radius: 0px;
 }
 div.posts div.replyBox {
-    background-color: rgb(208, 208, 205);
+    background-color: hsl(0, 0%, 80%);
     border-radius: 2vw;
     padding: 0.5vw;
     margin-top: 1vw;
@@ -227,13 +222,13 @@ div.posts div.replyBox {
     margin: 0px;
 }
 #replyBar {
-    background-color: rgb(225, 225, 225);
+    background-color: hsl(0, 0%, 88%);
 }
 #replyBar p {
     padding: 0px 5vw;
 }
 #typeBar {
-    background-color: rgb(235, 235, 235);
+    background-color: hsl(0, 0%, 92%);
     padding: 15px;
     display: flex;
     align-items: flex-end; /* Align button to the bottom of the input */
@@ -247,6 +242,7 @@ div.posts div.replyBox {
     margin: 0 auto;
     max-width: 800px; /* Keeps the chat bar centered and readable */
 }
+/* Pretty sure this was AI generated :sob: */
 #typeInput {
     width: 100%; /* Fill the container */
     max-width: 600px; /* Prevent it from getting too wide on desktop */
@@ -262,6 +258,8 @@ div.posts div.replyBox {
     resize: none; /* Hide the manual resize handle */
     outline: none;
     transition: lightgreen 0.2s;
+
+    field-sizing: content;
 }
 #typeInput:focus {
     border-color: lightgreen;
@@ -269,7 +267,7 @@ div.posts div.replyBox {
 #typeBar button {
     background-color: lightgreen;
     height: 40px; /* Match the min-height of the input */
-    padding: 0 20px;
+    padding: 0px 20px;
     border-radius: 20px;
     font-weight: bold;
     cursor: pointer;
@@ -299,7 +297,6 @@ button#lightmode:hover {
 button#lightmode {
     font-size: 2.5vw;
     border-width: 0px;
-    font-family: 'Times New Roman', Times, serif;
     background-color: lightgreen;
 }
 h2#settingsTitle, h2#contextMenuTitle {
@@ -308,7 +305,7 @@ h2#settingsTitle, h2#contextMenuTitle {
 h2#createChatTitle {
     margin: 0px 0px 1vw 0px;
 }
-#createChatBox, #settingsBox{
+#createChatBox, #settingsBox {
     position: absolute;
     background-color: lightgreen;
     top: 50%;
@@ -317,6 +314,12 @@ h2#createChatTitle {
     border-radius: 3vw;
     padding: 2vw;
     z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+#settingsBox p {
+    margin: 0px;
 }
 #contextMenuBox {
     position: absolute;
@@ -445,6 +448,8 @@ footer.darkmode, .footer.darkmode, button#lightmode.darkmode {
 #settingsCancel.darkmode, #contextMenuClose.darkmode {
     color: #f2f2f2;
 }
+/* TODO: Make these some other way, I dont want to see this, why was this made, sizes should be CLAMPED AND NOT @media CONTROLLED VIEWWIDTH VALUES */
+/* Mobile mode */
 @media (max-width: 600px) {
     #main {
         display: block;
@@ -482,8 +487,6 @@ footer.darkmode, .footer.darkmode, button#lightmode.darkmode {
     
     #menuIconButton {
         visibility: hidden;
-        width: 7vw;
-        height: 7vw;
     }
     #settingsIconButton:hover {
         background-color: lightgreen;
@@ -493,9 +496,6 @@ footer.darkmode, .footer.darkmode, button#lightmode.darkmode {
     }
     footer, button#lightmode {
         font-size: 4vw;
-    }
-    #toptitle {
-        font-size: 5vw;
     }
     #chatTitle{
         font-size: 4vw;
@@ -508,22 +508,16 @@ footer.darkmode, .footer.darkmode, button#lightmode.darkmode {
         width: 7vw;
     }
 }
+/* Desktop mode */
 @media (min-width: 951px) {
     #settingsIconButton:hover {
         background-color: lightgray;
-    }
-    #toptitle {
-        font-size: 3vw;
     }
     #chatsTitle {
         font-size: 1.5vw;
     }
     #chatTitle{
         font-size: 2vw;
-    }
-    #menuIconButton {
-        width: 6vw;
-        height: 6vw;
     }
     #settingsIconButton{
         width: 3.5vw;
@@ -536,10 +530,8 @@ footer.darkmode, .footer.darkmode, button#lightmode.darkmode {
         font-size: 1.5vw;
     }
 }
+/* Ultra-big monitor mode */
 @media (min-width: 1401px) {
-    #toptitle {
-        font-size: max(calc(60px - 1vw), 10px);
-    }
     #chatsTitle {
         font-size: max(calc(35px - 1vw), 10px);
     }
